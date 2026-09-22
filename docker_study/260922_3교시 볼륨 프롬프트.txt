@@ -1,0 +1,196 @@
+
+C:\Users\samsung\Downloads>docker run --rm -it --name volume-practice -v practice-data:/data ubuntu:latest bash
+root@9be93f2bbe8e:/# dir
+bin   data  etc   lib    media  opt   root  sbin  sys  usr
+boot  dev   home  lib64  mnt    proc  run   srv   tmp  var
+root@9be93f2bbe8e:/# cd data
+root@9be93f2bbe8e:/data# ls -al
+total 8
+drwxr-xr-x 2 root root 4096 Sep 22 01:22 .
+drwxr-xr-x 1 root root 4096 Sep 22 01:22 ..
+root@9be93f2bbe8e:/data# echo hello > hello.txt
+root@9be93f2bbe8e:/data# ls -al
+total 12
+drwxr-xr-x 2 root root 4096 Sep 22 01:25 .
+drwxr-xr-x 1 root root 4096 Sep 22 01:22 ..
+-rw-r--r-- 1 root root    6 Sep 22 01:25 hello.txt
+root@9be93f2bbe8e:/data# cd ..
+root@9be93f2bbe8e:/# echo hello > hello.txt
+root@9be93f2bbe8e:/# ls -al
+total 68
+drwxr-xr-x   1 root root 4096 Sep 22 01:27 .
+drwxr-xr-x   1 root root 4096 Sep 22 01:27 ..
+-rwxr-xr-x   1 root root    0 Sep 22 01:22 .dockerenv
+drwxr-xr-x   2 root root 4096 Sep 12 10:25 .rock
+lrwxrwxrwx   1 root root    7 Apr 20 08:46 bin -> usr/bin
+drwxr-xr-x   2 root root 4096 Apr 20 08:46 boot
+drwxr-xr-x   2 root root 4096 Sep 22 01:25 data
+drwxr-xr-x   5 root root  360 Sep 22 01:22 dev
+drwxr-xr-x   1 root root 4096 Sep 22 01:22 etc
+-rw-r--r--   1 root root    6 Sep 22 01:27 hello.txt
+drwxr-xr-x   3 root root 4096 Sep 12 10:25 home
+lrwxrwxrwx   1 root root    7 Apr 20 08:46 lib -> usr/lib
+lrwxrwxrwx   1 root root    9 Apr 20 08:46 lib64 -> usr/lib64
+drwxr-xr-x   2 root root 4096 Sep 12 10:24 media
+drwxr-xr-x   2 root root 4096 Sep 12 10:24 mnt
+drwxr-xr-x   2 root root 4096 Sep 12 10:24 opt
+dr-xr-xr-x 345 root root    0 Sep 22 01:22 proc
+drwx------   2 root root 4096 Sep 12 10:25 root
+drwxr-xr-x   4 root root 4096 Sep 12 10:25 run
+lrwxrwxrwx   1 root root    8 Apr 20 08:46 sbin -> usr/sbin
+drwxr-xr-x   2 root root 4096 Sep 12 10:24 srv
+dr-xr-xr-x  13 root root    0 Sep 22 01:22 sys
+drwxrwxrwt   2 root root 4096 Sep 12 10:25 tmp
+drwxr-xr-x  12 root root 4096 Sep 12 10:24 usr
+drwxr-xr-x  11 root root 4096 Sep 12 10:25 var
+root@9be93f2bbe8e:/# exit
+exit
+
+C:\Users\samsung\Downloads>docker rm volume-practice
+Error response from daemon: No such container: volume-practice
+
+C:\Users\samsung\Downloads>docker ps -a
+CONTAINER ID   IMAGE           COMMAND                   CREATED             STATUS                  PORTS                              NAMES
+17a6ac9d5270   node:alpine     "docker-entrypoint.s…"   46 minutes ago      Up 46 minutes           0.0.0.0:8080->3000/tcp, [::]:8080->3000/tcp     node-web
+2ea73966cbdc   mysql:9         "docker-entrypoint.s…"   About an hour ago   Up About an hour        0.0.0.0:13306->3306/tcp, [::]:13306->3306/tcp   my-mysql
+174f509f4fe8   ubuntu:latest   "/bin/bash"               3 days ago          Up About an hour                              my-ubuntu
+a409a8dc1498   httpd           "httpd-foreground"        3 days ago          Exited (0) 3 days ago                              web
+
+C:\Users\samsung\Downloads>docker run --rm -it --name volume-practice -v practice-data:/data ubuntu:latest bash
+root@b7348e8ed013:/# dir
+bin   data  etc   lib    media  opt   root  sbin  sys  usr
+boot  dev   home  lib64  mnt    proc  run   srv   tmp  var
+root@b7348e8ed013:/# ls -al
+total 64
+drwxr-xr-x   1 root root 4096 Sep 22 01:29 .
+drwxr-xr-x   1 root root 4096 Sep 22 01:29 ..
+-rwxr-xr-x   1 root root    0 Sep 22 01:29 .dockerenv
+drwxr-xr-x   2 root root 4096 Sep 12 10:25 .rock
+lrwxrwxrwx   1 root root    7 Apr 20 08:46 bin -> usr/bin
+drwxr-xr-x   2 root root 4096 Apr 20 08:46 boot
+drwxr-xr-x   2 root root 4096 Sep 22 01:25 data
+drwxr-xr-x   5 root root  360 Sep 22 01:29 dev
+drwxr-xr-x   1 root root 4096 Sep 22 01:29 etc
+drwxr-xr-x   3 root root 4096 Sep 12 10:25 home
+lrwxrwxrwx   1 root root    7 Apr 20 08:46 lib -> usr/lib
+lrwxrwxrwx   1 root root    9 Apr 20 08:46 lib64 -> usr/lib64
+drwxr-xr-x   2 root root 4096 Sep 12 10:24 media
+drwxr-xr-x   2 root root 4096 Sep 12 10:24 mnt
+drwxr-xr-x   2 root root 4096 Sep 12 10:24 opt
+dr-xr-xr-x 349 root root    0 Sep 22 01:29 proc
+drwx------   2 root root 4096 Sep 12 10:25 root
+drwxr-xr-x   4 root root 4096 Sep 12 10:25 run
+lrwxrwxrwx   1 root root    8 Apr 20 08:46 sbin -> usr/sbin
+drwxr-xr-x   2 root root 4096 Sep 12 10:24 srv
+dr-xr-xr-x  13 root root    0 Sep 22 01:27 sys
+drwxrwxrwt   2 root root 4096 Sep 12 10:25 tmp
+drwxr-xr-x  12 root root 4096 Sep 12 10:24 usr
+drwxr-xr-x  11 root root 4096 Sep 12 10:25 var
+root@b7348e8ed013:/# cd data/
+root@b7348e8ed013:/data# ls -al
+total 12
+drwxr-xr-x 2 root root 4096 Sep 22 01:25 .
+drwxr-xr-x 1 root root 4096 Sep 22 01:29 ..
+-rw-r--r-- 1 root root    6 Sep 22 01:25 hello.txt
+root@b7348e8ed013:/data# exit
+exit
+
+C:\Users\samsung\Downloads>docker run -d --name test-node -v node-v:/app -p 8081:3000 node:alpine
+42b493a347ddf3dcf932283a461dec688b3576a455686ff2efa82dff3ae9a8f3
+
+C:\Users\samsung\Downloads>docker ps
+CONTAINER ID   IMAGE           COMMAND                   CREATED             STATUS             PORTS                         NAMES
+17a6ac9d5270   node:alpine     "docker-entrypoint.s…"   51 minutes ago      Up 51 minutes      0.0.0.0:8080->3000/tcp,[::]:8080->3000/tcp     node-web
+2ea73966cbdc   mysql:9         "docker-entrypoint.s…"   About an hour ago   Up About an hour   0.0.0.0:13306->3306/tcp, [::]:13306->3306/tcp   my-mysql
+174f509f4fe8   ubuntu:latest   "/bin/bash"               3 days ago          Up About an hour                         my-ubuntu
+
+C:\Users\samsung\Downloads>docker rm test-node
+test-node
+
+C:\Users\samsung\Downloads>docker run -d --name test-node -v node-v:/app -p 8081:3000 node:alpine sh -c "mkdir -p /app&& while [ ! -f /app/server.js ]; do sleep 1; done; exec node /app/server.js"
+c4d5699101324318e157c5d0b2b419cd7f0805535f8040512bb7a08c2fc67827
+
+C:\Users\samsung\Downloads>docker ps -a
+CONTAINER ID   IMAGE           COMMAND                   CREATED             STATUS                  PORTS                              NAMES
+c4d569910132   node:alpine     "docker-entrypoint.s…"   6 seconds ago       Up 6 seconds            0.0.0.0:8081->3000/tcp, [::]:8081->3000/tcp     test-node
+17a6ac9d5270   node:alpine     "docker-entrypoint.s…"   53 minutes ago      Up 53 minutes           0.0.0.0:8080->3000/tcp, [::]:8080->3000/tcp     node-web
+2ea73966cbdc   mysql:9         "docker-entrypoint.s…"   About an hour ago   Up About an hour        0.0.0.0:13306->3306/tcp, [::]:13306->3306/tcp   my-mysql
+174f509f4fe8   ubuntu:latest   "/bin/bash"               3 days ago          Up About an hour                              my-ubuntu
+a409a8dc1498   httpd           "httpd-foreground"        3 days ago          Exited (0) 3 days ago                              web
+
+C:\Users\samsung\Downloads>docker cp ./server.js test-node:/app/server.js
+Successfully copied 324B (transferred 2.05kB) to test-node:/app/server.js
+
+C:\Users\samsung\Downloads>docker stop test-node
+test-node
+
+C:\Users\samsung\Downloads>docker rm test-node
+test-node
+
+C:\Users\samsung\Downloads>docker run -d --name test-node -v node-v:/app -p 8081:3000 node:alpine
+de0c9ab5aaa8b075ffa7a89204808eeaed17c3340c64c29c569287a46e707991
+
+C:\Users\samsung\Downloads>docker ps -a
+CONTAINER ID   IMAGE           COMMAND                   CREATED             STATUS                     PORTS                                 NAMES
+de0c9ab5aaa8   node:alpine     "docker-entrypoint.s…"   3 seconds ago       Exited (0) 2 seconds ago                                test-node
+17a6ac9d5270   node:alpine     "docker-entrypoint.s…"   54 minutes ago      Up 54 minutes              0.0.0.0:8080->3000/tcp, [::]:8080->3000/tcp     node-web
+2ea73966cbdc   mysql:9         "docker-entrypoint.s…"   About an hour ago   Up About an hour           0.0.0.0:13306->3306/tcp, [::]:13306->3306/tcp   my-mysql
+174f509f4fe8   ubuntu:latest   "/bin/bash"               3 days ago          Up About an hour                                 my-ubuntu
+a409a8dc1498   httpd           "httpd-foreground"        3 days ago          Exited (0) 3 days ago                                 web
+
+C:\Users\samsung\Downloads>docker ps
+CONTAINER ID   IMAGE           COMMAND                   CREATED             STATUS             PORTS                         NAMES
+17a6ac9d5270   node:alpine     "docker-entrypoint.s…"   55 minutes ago      Up 55 minutes      0.0.0.0:8080->3000/tcp,[::]:8080->3000/tcp     node-web
+2ea73966cbdc   mysql:9         "docker-entrypoint.s…"   About an hour ago   Up About an hour   0.0.0.0:13306->3306/tcp, [::]:13306->3306/tcp   my-mysql
+174f509f4fe8   ubuntu:latest   "/bin/bash"               3 days ago          Up About an hour                         my-ubuntu
+
+C:\Users\samsung\Downloads>docker rm test-node
+test-node
+                           docker run -d --name test-node -v node-v:/app -p 8081:3000 node:alpine sh -c "mkdir -p /app"
+2538a3d90aa435014b3f4e37809c17164da964582d88eac87f2e23540843380b
+
+C:\Users\samsung\Downloads>docker ps
+CONTAINER ID   IMAGE           COMMAND                   CREATED             STATUS             PORTS                         NAMES
+17a6ac9d5270   node:alpine     "docker-entrypoint.s…"   56 minutes ago      Up 56 minutes      0.0.0.0:8080->3000/tcp,[::]:8080->3000/tcp     node-web
+2ea73966cbdc   mysql:9         "docker-entrypoint.s…"   About an hour ago   Up About an hour   0.0.0.0:13306->3306/tcp, [::]:13306->3306/tcp   my-mysql
+174f509f4fe8   ubuntu:latest   "/bin/bash"               3 days ago          Up About an hour                         my-ubuntu
+
+C:\Users\samsung\Downloads>docker rm test-node
+test-node
+
+C:\Users\samsung\Downloads>docker run -d --name test-node -v node-v:/app -p 8081:3000 node:alpine sh -c "mkdir -p /app&& while [ ! -f /app/server.js ]; do sleep 1; done; exec node /app/server.js"
+d107bbb8b795840d56d7c6a8d6703801e021a50d73a3b9d72a4a113480596bc8
+
+C:\Users\samsung\Downloads>${pwd}
+'${pwd}'은(는) 내부 또는 외부 명령, 실행할 수 있는 프로그램, 또는
+배치 파일이 아닙니다.
+
+C:\Users\samsung\Downloads>pwd
+'pwd'은(는) 내부 또는 외부 명령, 실행할 수 있는 프로그램, 또는
+배치 파일이 아닙니다.
+
+C:\Users\samsung\Downloads>cd C:\bind-folder
+
+C:\bind-folder>docker run --rm -it --name bind-practice -v "${PWD}:/data" ubuntu:latest bash
+docker: Error response from daemon: create ${PWD}: "${PWD}" includes invalid characters for a local volume name, only "[a-zA-Z0-9][a-zA-Z0-9_.-]" are allowed. If you intended to pass a host directory, use absolute path
+
+Run 'docker run --help' for more information
+
+What's next:
+    Debug this container error with Gordon → docker ai "help me fix this container error"
+
+C:\bind-folder>docker ps -a
+CONTAINER ID   IMAGE           COMMAND                   CREATED             STATUS                  PORTS                              NAMES
+d107bbb8b795   node:alpine     "docker-entrypoint.s…"   9 minutes ago       Up 9 minutes            0.0.0.0:8081->3000/tcp, [::]:8081->3000/tcp     test-node
+17a6ac9d5270   node:alpine     "docker-entrypoint.s…"   About an hour ago   Up About an hour        0.0.0.0:8080->3000/tcp, [::]:8080->3000/tcp     node-web
+2ea73966cbdc   mysql:9         "docker-entrypoint.s…"   About an hour ago   Up About an hour        0.0.0.0:13306->3306/tcp, [::]:13306->3306/tcp   my-mysql
+174f509f4fe8   ubuntu:latest   "/bin/bash"               3 days ago          Up 2 hours                              my-ubuntu
+a409a8dc1498   httpd           "httpd-foreground"        3 days ago          Exited (0) 3 days ago                              web
+               docker run --rm -it --name bind-practice -v "C:\bind-foler:/data" ubuntu:latest bash
+root@7d209a8347a1:/# exit
+exit
+
+C:\bind-folder>docker run --rm -it --name bind-practice -v "C:\bind-folder:/data" ubuntu:latest bash
+root@fba2c66843d7:/# cd data/
+root@fba2c66843d7:/data# echo hello > hello.txt
+root@fba2c66843d7:/data#

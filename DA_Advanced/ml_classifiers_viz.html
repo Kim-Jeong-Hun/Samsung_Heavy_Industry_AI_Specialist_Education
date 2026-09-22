@@ -1,0 +1,2482 @@
+<title>분류 알고리즘 실험실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    --bg:#F5F6FB;
+    --surface:#FFFFFF;
+    --surface-2:#ECEEF7;
+    --ink:#1C2033;
+    --ink-soft:#565C74;
+    --ink-faint:#8A8FAB;
+    --border:#DBDEEC;
+    --accent:#6C5CE7;
+    --accent-ink:#FFFFFF;
+    --accent-soft:#EFEBFF;
+    --classA:#E85A3B;
+    --classB:#2F55E0;
+    --classA-tint:rgba(232,90,59,0.13);
+    --classB-tint:rgba(47,85,224,0.13);
+    --classA-tint-strong:rgba(232,90,59,0.30);
+    --classB-tint-strong:rgba(47,85,224,0.30);
+    --shadow: 0 1px 2px rgba(28,32,51,0.04), 0 8px 24px -12px rgba(28,32,51,0.18);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0D1020;
+      --surface:#161A2E;
+      --surface-2:#1E2340;
+      --ink:#EAEBF6;
+      --ink-soft:#A7ACC7;
+      --ink-faint:#6C7295;
+      --border:#2B3050;
+      --accent:#8C7BFF;
+      --accent-ink:#0D1020;
+      --accent-soft:#262148;
+      --classA:#E2622F;
+      --classB:#5A78DD;
+      --classA-tint:rgba(226,98,47,0.18);
+      --classB-tint:rgba(90,120,221,0.18);
+      --classA-tint-strong:rgba(226,98,47,0.38);
+      --classB-tint-strong:rgba(90,120,221,0.38);
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -14px rgba(0,0,0,0.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0D1020;
+    --surface:#161A2E;
+    --surface-2:#1E2340;
+    --ink:#EAEBF6;
+    --ink-soft:#A7ACC7;
+    --ink-faint:#6C7295;
+    --border:#2B3050;
+    --accent:#8C7BFF;
+    --accent-ink:#0D1020;
+    --accent-soft:#262148;
+    --classA:#E2622F;
+    --classB:#5A78DD;
+    --classA-tint:rgba(226,98,47,0.18);
+    --classB-tint:rgba(90,120,221,0.18);
+    --classA-tint-strong:rgba(226,98,47,0.38);
+    --classB-tint-strong:rgba(90,120,221,0.38);
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 32px -14px rgba(0,0,0,0.55);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 20px 64px;
+  }
+  .mono{
+    font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  h1,h2,h3{ text-wrap:balance; margin:0; }
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding-bottom:22px;
+    margin-bottom:22px;
+    border-bottom:1px solid var(--border);
+  }
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12px;
+    letter-spacing:.10em;
+    text-transform:uppercase;
+    color:var(--accent);
+    font-weight:600;
+  }
+  h1{
+    font-size:clamp(24px,4vw,34px);
+    font-weight:800;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    line-height:1.6;
+    max-width:62ch;
+  }
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    display:flex;
+    gap:6px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:5px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .tab-btn{
+    flex:1 1 160px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-family:inherit;
+    font-size:14.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    background:transparent;
+    border:none;
+    border-radius:8px;
+    padding:11px 14px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .tab-btn .dot{
+    width:9px;height:9px;border-radius:50%;flex:none;
+  }
+  .tab-btn[aria-selected="true"]{
+    background:var(--surface);
+    color:var(--ink);
+    box-shadow:var(--shadow);
+  }
+  .tab-btn:hover{ color:var(--ink); }
+  .tab-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  section.module{ display:none; }
+  section.module.active{ display:block; }
+
+  .panel-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+    gap:18px;
+    align-items:start;
+  }
+  @media (max-width:820px){
+    .panel-grid{ grid-template-columns:1fr; }
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px;
+  }
+  .card + .card{ margin-top:14px; }
+  .card h3{
+    font-size:13px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    margin-bottom:12px;
+  }
+
+  .stage{ position:relative; }
+  canvas.field{
+    width:100%;
+    aspect-ratio:1/1;
+    display:block;
+    border-radius:10px;
+    background:var(--surface-2);
+    cursor:crosshair;
+    touch-action:none;
+  }
+  .field-caption{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:9px;
+    font-size:12.5px;
+    color:var(--ink-faint);
+  }
+
+  /* ---------- controls ---------- */
+  .controls-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    margin-top:14px;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-family:inherit;
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ink);
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:8px 13px;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease;
+  }
+  .btn:hover{ background:var(--accent-soft); }
+  .btn:active{ transform:scale(.97); }
+  .btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .btn.primary{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:var(--accent-ink);
+  }
+  .btn.primary:hover{ filter:brightness(1.06); }
+  .btn svg{ width:14px;height:14px; flex:none; }
+  .btn.small{ padding:6px 10px; font-size:12.5px; }
+
+  .field-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+  .field-row .val{
+    font-family:"IBM Plex Mono",monospace;
+    color:var(--ink);
+    font-weight:600;
+    min-width:2.4em;
+    text-align:right;
+  }
+  input[type="range"]{
+    -webkit-appearance:none;
+    width:120px;
+    height:4px;
+    border-radius:2px;
+    background:var(--border);
+    outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:16px;height:16px;border-radius:50%;
+    background:var(--accent);
+    border:2px solid var(--surface);
+    box-shadow:0 0 0 1px var(--accent);
+    cursor:pointer;
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;
+    background:var(--accent);
+    border:2px solid var(--surface);
+    box-shadow:0 0 0 1px var(--accent);
+    cursor:pointer;
+  }
+  label.check{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    user-select:none;
+  }
+  label.check input{ accent-color:var(--accent); width:15px;height:15px; }
+
+  .segmented{
+    display:inline-flex;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:3px;
+    gap:3px;
+  }
+  .segmented button{
+    font-family:inherit;
+    font-size:13px;
+    font-weight:600;
+    border:none;
+    background:transparent;
+    color:var(--ink-soft);
+    padding:6px 12px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .segmented button[aria-pressed="true"]{
+    background:var(--surface);
+    color:var(--ink);
+    box-shadow:var(--shadow);
+  }
+
+  /* ---------- legend ---------- */
+  .legend{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .legend .swatch{
+    display:inline-flex;align-items:center;gap:7px;
+  }
+  .legend .chip{
+    width:11px;height:11px;border-radius:3px;flex:none;
+  }
+  .legend .diamond{
+    width:10px;height:10px;flex:none;border:2px dashed var(--ink-faint);
+    transform:rotate(45deg);
+  }
+
+  /* ---------- narration ---------- */
+  .narration{
+    min-height:64px;
+    font-size:14.5px;
+    line-height:1.65;
+    color:var(--ink);
+  }
+  .narration .step-label{
+    display:inline-block;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.05em;
+    color:var(--accent);
+    background:var(--accent-soft);
+    border-radius:5px;
+    padding:2px 7px;
+    margin-bottom:7px;
+  }
+  .stat-row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    font-size:13px;
+    padding:6px 0;
+    border-bottom:1px dashed var(--border);
+  }
+  .stat-row:last-child{ border-bottom:none; }
+  .stat-row .k{ color:var(--ink-soft); }
+  .stat-row .v{ font-family:"IBM Plex Mono",monospace; font-weight:600; color:var(--ink); }
+
+  .vote-bars{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+  .vote-bar-track{
+    height:9px; border-radius:5px; background:var(--surface-2);
+    overflow:hidden; flex:1;
+  }
+  .vote-bar-fill{ height:100%; border-radius:5px; transition:width .35s ease; }
+  .vote-line{ display:flex; align-items:center; gap:10px; font-size:12.5px; color:var(--ink-soft); }
+  .vote-line .lab{ width:64px; flex:none; }
+  .vote-line .cnt{ width:26px; text-align:right; font-family:"IBM Plex Mono",monospace; color:var(--ink); font-weight:600; }
+
+  .formula-box{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:13px;
+    line-height:1.8;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:12px 14px;
+    color:var(--ink);
+    overflow-x:auto;
+  }
+  .formula-box .op{ color:var(--accent); }
+
+  .intro-strip{
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    margin-bottom:22px;
+    box-shadow:var(--shadow);
+  }
+  .intro-strip .mark{
+    flex:none;
+    width:34px;height:34px;
+    border-radius:9px;
+    background:var(--accent-soft);
+    color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"IBM Plex Mono",monospace;
+    font-weight:700;
+    font-size:14px;
+  }
+  .intro-strip p{ margin:0; font-size:14px; color:var(--ink-soft); line-height:1.65; }
+  .intro-strip strong{ color:var(--ink); }
+
+  .tree-svg-wrap{ width:100%; overflow-x:auto; }
+  .tree-svg-wrap svg{ display:block; margin:0 auto; }
+  .tnode rect{ fill:var(--surface-2); stroke:var(--border); }
+  .tnode text{ fill:var(--ink); font-family:"IBM Plex Mono",monospace; }
+  .tnode .cond{ font-weight:600; }
+  .tnode.leafA rect{ fill:var(--classA-tint-strong); stroke:var(--classA); }
+  .tnode.leafB rect{ fill:var(--classB-tint-strong); stroke:var(--classB); }
+  .tlink{ stroke:var(--ink-faint); stroke-width:1.4; fill:none; }
+  .tnode{ opacity:0; transform:translateY(-4px); transition:opacity .35s ease, transform .35s ease; }
+  .tnode.show{ opacity:1; transform:translateY(0); }
+  .tlink{ opacity:0; transition:opacity .35s ease; }
+  .tlink.show{ opacity:1; }
+
+  footer.credits{
+    margin-top:34px;
+    font-size:12.5px;
+    color:var(--ink-faint);
+    text-align:center;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .tnode, .tlink, .vote-bar-fill{ transition:none !important; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="top">
+    <span class="eyebrow">Interactive · Classification Algorithms</span>
+    <h1>분류 알고리즘 실험실</h1>
+    <p class="sub">같은 점 데이터를 세 가지 알고리즘이 서로 다른 방식으로 나눕니다. 점을 클릭하고, 슬라이더를 움직이고, 재생 버튼을 눌러 각 알고리즘이 &ldquo;생각하는&rdquo; 과정을 직접 확인해보세요.</p>
+  </header>
+
+  <div class="intro-strip">
+    <span class="mark">?</span>
+    <p><strong>분류(classification)</strong>란 점 하나하나에 &ldquo;주황&rdquo; 또는 &ldquo;파랑&rdquo; 같은 이름표를 붙이는 일입니다. 아래 세 알고리즘은 모두 이미 이름표가 붙은 점들(훈련 데이터)을 보고, 아직 이름표가 없는 새로운 점의 이름표를 예측하는 각자의 규칙을 만듭니다.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="알고리즘 선택">
+    <button class="tab-btn" role="tab" id="tabbtn-knn" aria-controls="mod-knn" aria-selected="true"><span class="dot" style="background:var(--accent)"></span>K-최근접 이웃 (KNN)</button>
+    <button class="tab-btn" role="tab" id="tabbtn-tree" aria-controls="mod-tree" aria-selected="false"><span class="dot" style="background:var(--accent)"></span>결정 트리</button>
+    <button class="tab-btn" role="tab" id="tabbtn-linear" aria-controls="mod-linear" aria-selected="false"><span class="dot" style="background:var(--accent)"></span>퍼셉트론 · 로지스틱 회귀</button>
+    <button class="tab-btn" role="tab" id="tabbtn-svm" aria-controls="mod-svm" aria-selected="false"><span class="dot" style="background:var(--accent)"></span>SVM</button>
+    <button class="tab-btn" role="tab" id="tabbtn-ensemble" aria-controls="mod-ensemble" aria-selected="false"><span class="dot" style="background:var(--accent)"></span>앙상블 (랜덤 포레스트 · GBM)</button>
+  </div>
+
+  <!-- =========================================================== -->
+  <!-- MODULE 1: KNN -->
+  <!-- =========================================================== -->
+  <section class="module active" id="mod-knn" role="tabpanel" aria-labelledby="tabbtn-knn">
+    <div class="panel-grid">
+      <div class="card stage">
+        <h3>특징 공간 (Feature Space)</h3>
+        <canvas class="field" id="knn-canvas"></canvas>
+        <div class="field-caption">
+          <span>캔버스를 클릭해 질의점을 옮겨보세요</span>
+          <span class="mono" id="knn-coord">x: – / y: –</span>
+        </div>
+        <div class="controls-row">
+          <button class="btn primary" id="knn-random">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12h4l3-8 4 16 3-8h2"/></svg>
+            무작위 질의점 실행
+          </button>
+          <button class="btn small" id="knn-reshuffle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4v6h6M20 20v-6h-6M4.5 15a8 8 0 0014.9 3M19.5 9A8 8 0 004.6 6"/></svg>
+            데이터 다시 섞기
+          </button>
+          <label class="check"><input type="checkbox" id="knn-region"> 예측 영역 배경으로 보기</label>
+        </div>
+        <div class="controls-row">
+          <div class="field-row">
+            <span>K (이웃 수)</span>
+            <input type="range" id="knn-k" min="1" max="15" step="1" value="5">
+            <span class="val mono" id="knn-k-val">5</span>
+          </div>
+        </div>
+        <div class="legend" style="margin-top:14px;">
+          <span class="swatch"><span class="chip" style="background:var(--classA)"></span>클래스 A</span>
+          <span class="swatch"><span class="chip" style="background:var(--classB)"></span>클래스 B</span>
+          <span class="swatch"><span class="diamond"></span>질의점 (예측 대상)</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>지금 일어나는 일</h3>
+          <div class="narration" id="knn-narration">
+            <span class="step-label">STEP 0</span><br>
+            질의점을 클릭해 배치하면 분류가 시작됩니다.
+          </div>
+          <div class="vote-bars" id="knn-votes"></div>
+        </div>
+        <div class="card">
+          <h3>원리</h3>
+          <div class="formula-box">
+distance(q, p) <span class="op">=</span> √((qx−px)² + (qy−py)²)<br>
+neighbors <span class="op">=</span> 거리가 가장 가까운 K개의 점<br>
+prediction <span class="op">=</span> neighbors 중 <span class="op">다수결</span> 클래스
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <!-- MODULE 2: Decision Tree -->
+  <!-- =========================================================== -->
+  <section class="module" id="mod-tree" role="tabpanel" aria-labelledby="tabbtn-tree">
+    <div class="panel-grid">
+      <div class="card stage">
+        <h3>특징 공간 — 분할되는 영역</h3>
+        <canvas class="field" id="tree-canvas"></canvas>
+        <div class="controls-row">
+          <button class="btn primary" id="tree-step">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l12 8-12 8V4z"/></svg>
+            다음 분할
+          </button>
+          <button class="btn" id="tree-play">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l12 8-12 8V4z"/></svg>
+            <span id="tree-play-label">자동 재생</span>
+          </button>
+          <button class="btn small" id="tree-reset">처음부터</button>
+          <button class="btn small" id="tree-reshuffle">데이터 다시 섞기</button>
+        </div>
+        <div class="controls-row">
+          <div class="field-row">
+            <span>최대 깊이</span>
+            <input type="range" id="tree-depth" min="1" max="4" step="1" value="3">
+            <span class="val mono" id="tree-depth-val">3</span>
+          </div>
+        </div>
+        <div class="legend" style="margin-top:14px;">
+          <span class="swatch"><span class="chip" style="background:var(--classA)"></span>클래스 A</span>
+          <span class="swatch"><span class="chip" style="background:var(--classB)"></span>클래스 B</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>지금 일어나는 일</h3>
+          <div class="narration" id="tree-narration">
+            <span class="step-label">STEP 0</span><br>
+            &ldquo;다음 분할&rdquo;을 눌러 트리가 자라는 과정을 확인하세요.
+          </div>
+        </div>
+        <div class="card">
+          <h3>트리 구조</h3>
+          <div class="tree-svg-wrap"><svg id="tree-svg" width="100%" height="230" viewBox="0 0 520 230"></svg></div>
+        </div>
+        <div class="card">
+          <h3>원리</h3>
+          <div class="formula-box">
+Gini(node) <span class="op">=</span> 1 − Σ (클래스 비율)²<br>
+분할 기준 <span class="op">=</span> 자식 노드의 가중 평균 Gini가<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="op">최소</span>가 되는 (축, 임계값)
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <!-- MODULE 3: Linear (Perceptron / Logistic) -->
+  <!-- =========================================================== -->
+  <section class="module" id="mod-linear" role="tabpanel" aria-labelledby="tabbtn-linear">
+    <div class="panel-grid">
+      <div class="card stage">
+        <h3>특징 공간 — 이동하는 경계선</h3>
+        <canvas class="field" id="lin-canvas"></canvas>
+        <div class="controls-row">
+          <div class="segmented" id="lin-mode" role="group" aria-label="알고리즘 선택">
+            <button data-mode="perceptron" aria-pressed="true">퍼셉트론</button>
+            <button data-mode="logistic" aria-pressed="false">로지스틱 회귀</button>
+          </div>
+        </div>
+        <div class="controls-row">
+          <button class="btn primary" id="lin-step">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l12 8-12 8V4z"/></svg>
+            한 스텝 학습
+          </button>
+          <button class="btn" id="lin-play">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l12 8-12 8V4z"/></svg>
+            <span id="lin-play-label">자동 학습</span>
+          </button>
+          <button class="btn small" id="lin-reset">가중치 초기화</button>
+          <button class="btn small" id="lin-reshuffle">데이터 다시 섞기</button>
+        </div>
+        <div class="controls-row">
+          <div class="field-row">
+            <span>학습률 η</span>
+            <input type="range" id="lin-lr" min="1" max="20" step="1" value="6">
+            <span class="val mono" id="lin-lr-val">0.06</span>
+          </div>
+        </div>
+        <div class="legend" style="margin-top:14px;">
+          <span class="swatch"><span class="chip" style="background:var(--classA)"></span>클래스 A</span>
+          <span class="swatch"><span class="chip" style="background:var(--classB)"></span>클래스 B</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>지금 일어나는 일</h3>
+          <div class="narration" id="lin-narration">
+            <span class="step-label">EPOCH 0</span><br>
+            &ldquo;한 스텝 학습&rdquo; 또는 &ldquo;자동 학습&rdquo;을 눌러 경계선이 조금씩 맞춰지는 과정을 보세요.
+          </div>
+          <div class="stat-row"><span class="k">epoch</span><span class="v mono" id="lin-epoch">0</span></div>
+          <div class="stat-row"><span class="k">w₁, w₂, b</span><span class="v mono" id="lin-weights">0.00, 0.00, 0.00</span></div>
+          <div class="stat-row" id="lin-metric-row"><span class="k">오분류 개수</span><span class="v mono" id="lin-metric">–</span></div>
+        </div>
+        <div class="card">
+          <h3><span id="lin-chart-title">오분류 개수</span> 추이</h3>
+          <canvas id="lin-chart" style="width:100%;height:110px;display:block;"></canvas>
+        </div>
+        <div class="card">
+          <h3>원리</h3>
+          <div class="formula-box" id="lin-formula">
+ŷ <span class="op">=</span> sign(w₁x + w₂y + b)<br>
+틀렸다면: w <span class="op">←</span> w + η·y·x, &nbsp;b <span class="op">←</span> b + η·y
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <!-- MODULE 4: SVM (선형 서포트 벡터 머신) -->
+  <!-- =========================================================== -->
+  <section class="module" id="mod-svm" role="tabpanel" aria-labelledby="tabbtn-svm">
+    <div class="panel-grid">
+      <div class="card stage">
+        <h3>특징 공간 — 커널이 그리는 경계</h3>
+        <canvas class="field" id="svm-canvas"></canvas>
+        <div class="controls-row">
+          <div class="segmented" id="svm-kernel" role="group" aria-label="커널 선택">
+            <button data-kernel="linear" aria-pressed="true">선형</button>
+            <button data-kernel="rbf" aria-pressed="false">RBF</button>
+            <button data-kernel="poly" aria-pressed="false">다항식</button>
+          </div>
+        </div>
+        <div class="controls-row">
+          <button class="btn primary" id="svm-step">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l12 8-12 8V4z"/></svg>
+            한 스텝 학습
+          </button>
+          <button class="btn" id="svm-play">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l12 8-12 8V4z"/></svg>
+            <span id="svm-play-label">자동 학습</span>
+          </button>
+          <button class="btn small" id="svm-reset">초기화</button>
+          <button class="btn small" id="svm-reshuffle">데이터 다시 섞기</button>
+        </div>
+        <div class="controls-row">
+          <div class="field-row">
+            <span>C (마진 위반 페널티)</span>
+            <input type="range" id="svm-c" min="1" max="16" step="1" value="9">
+            <span class="val mono" id="svm-c-val">0.8</span>
+          </div>
+        </div>
+        <div class="controls-row" id="svm-gamma-row">
+          <div class="field-row">
+            <span>γ (gamma, 커널 폭)</span>
+            <input type="range" id="svm-gamma" min="1" max="12" step="1" value="6">
+            <span class="val mono" id="svm-gamma-val">7</span>
+          </div>
+        </div>
+        <div class="legend" style="margin-top:14px;">
+          <span class="swatch"><span class="chip" style="background:var(--classA)"></span>클래스 A (안쪽 원)</span>
+          <span class="swatch"><span class="chip" style="background:var(--classB)"></span>클래스 B (바깥 고리)</span>
+          <span class="swatch"><span class="chip" style="background:transparent;border:2.5px solid var(--accent);width:8px;height:8px;border-radius:50%;"></span>서포트 벡터</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>지금 일어나는 일</h3>
+          <div class="narration" id="svm-narration">
+            <span class="step-label">EPOCH 0</span><br>
+            &ldquo;한 스텝 학습&rdquo;을 눌러 학습이 진행되는 과정을 보세요. 안쪽 원과 바깥 고리는 직선 하나로는 나눌 수 없어요 — 선형 커널이 왜 실패하는지 먼저 확인해보세요.
+          </div>
+          <div class="stat-row"><span class="k">epoch</span><span class="v mono" id="svm-epoch">0</span></div>
+          <div class="stat-row"><span class="k">커널</span><span class="v mono" id="svm-kernel-label">선형 (linear)</span></div>
+          <div class="stat-row"><span class="k">힌지 손실</span><span class="v mono" id="svm-metric">–</span></div>
+          <div class="stat-row"><span class="k">훈련 오차율</span><span class="v mono" id="svm-trainerr">–</span></div>
+          <div class="stat-row"><span class="k">서포트 벡터 개수</span><span class="v mono" id="svm-sv-count">0</span></div>
+        </div>
+        <div class="card">
+          <h3>힌지 손실 추이</h3>
+          <canvas id="svm-chart" style="width:100%;height:110px;display:block;"></canvas>
+        </div>
+        <div class="card">
+          <h3>원리</h3>
+          <div class="formula-box" id="svm-formula">
+K(x,z) <span class="op">=</span> x·z &nbsp;(선형 커널)<br>
+f(x) <span class="op">=</span> Σ αᵢyᵢK(xᵢ,x) &nbsp;/&nbsp; ŷ=sign(f(x))<br>
+직선 하나로 안쪽 원과 바깥 고리를 나눌 수 없어 <span class="op">항상 오차가 남습니다</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <!-- MODULE 5: Ensemble (Random Forest / GBM) -->
+  <!-- =========================================================== -->
+  <section class="module" id="mod-ensemble" role="tabpanel" aria-labelledby="tabbtn-ensemble">
+    <div class="panel-grid">
+      <div class="card stage">
+        <h3>특징 공간 — 여러 트리를 합치기</h3>
+        <canvas class="field" id="ens-canvas"></canvas>
+        <div class="field-caption">
+          <span id="ens-hint">트리를 추가할수록 다수결 경계가 다듬어집니다</span>
+        </div>
+
+        <div class="controls-row">
+          <div class="segmented" id="ens-mode" role="group" aria-label="앙상블 기법 선택">
+            <button data-mode="bagging" aria-pressed="true">랜덤 포레스트</button>
+            <button data-mode="boosting" aria-pressed="false">GBM</button>
+          </div>
+        </div>
+
+        <div class="controls-row" id="ens-controls-bagging" style="">
+          <button class="btn primary" id="ens-bag-step">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l12 8-12 8V4z"/></svg>
+            트리 한 그루 추가
+          </button>
+          <button class="btn" id="ens-bag-play">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l12 8-12 8V4z"/></svg>
+            <span id="ens-bag-play-label">자동 추가</span>
+          </button>
+          <button class="btn small" id="ens-bag-reset">초기화</button>
+        </div>
+        <div class="controls-row" id="ens-controls-boosting" style="display:none;">
+          <button class="btn primary" id="ens-boost-step">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l12 8-12 8V4z"/></svg>
+            다음 라운드
+          </button>
+          <button class="btn" id="ens-boost-play">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 4l12 8-12 8V4z"/></svg>
+            <span id="ens-boost-play-label">자동 진행</span>
+          </button>
+          <button class="btn small" id="ens-boost-reset">초기화</button>
+        </div>
+        <div class="controls-row" id="ens-controls-boosting-lr" style="display:none;">
+          <div class="field-row">
+            <span>학습률 η (learning rate)</span>
+            <input type="range" id="ens-gbm-lr" min="1" max="10" step="1" value="5">
+            <span class="val mono" id="ens-gbm-lr-val">0.50</span>
+          </div>
+        </div>
+        <div class="controls-row">
+          <button class="btn small" id="ens-reshuffle">데이터 다시 섞기</button>
+        </div>
+
+        <div class="legend" style="margin-top:14px;">
+          <span class="swatch"><span class="chip" style="background:var(--classA)"></span>클래스 A</span>
+          <span class="swatch"><span class="chip" style="background:var(--classB)"></span>클래스 B</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h3>지금 일어나는 일</h3>
+          <div class="narration" id="ens-narration">
+            <span class="step-label">STEP 0</span><br>
+            &ldquo;트리 한 그루 추가&rdquo;를 눌러 랜덤 포레스트가 트리를 하나씩 더해가는 과정을 보세요.
+          </div>
+          <div id="ens-stats"></div>
+        </div>
+        <div class="card">
+          <h3 id="ens-panel3-title">훈련 정확도 추이</h3>
+          <canvas id="ens-chart" style="width:100%;height:110px;display:block;"></canvas>
+        </div>
+        <div class="card">
+          <h3>원리</h3>
+          <div class="formula-box" id="ens-formula">
+표본_t <span class="op">=</span> 원본 n개에서 <span class="op">복원추출</span>한 n개<br>
+각 분할마다 <span class="op">무작위로 고른 특징 하나</span>만 검토<br>
+ŷ <span class="op">=</span> mode(트리&#8321;(x), &hellip;, 트리ₜ(x))
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="credits">클릭 · 드래그 · 슬라이더로 직접 조작할 수 있는 시뮬레이션입니다. 모든 계산은 이 페이지 안에서 실시간으로 이루어집니다.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function cssVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+  function fmt(n, d){ return Number(n).toFixed(d===undefined?2:d); }
+
+  // ---------------------------------------------------------------
+  // seeded RNG
+  // ---------------------------------------------------------------
+  function mulberry32(seed){
+    return function(){
+      seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function gaussian(rng){
+    let u = 0, v = 0;
+    while(u === 0) u = rng();
+    while(v === 0) v = rng();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  // ---------------------------------------------------------------
+  // canvas coordinate space: logical 0..100 (y up) <-> pixels
+  // ---------------------------------------------------------------
+  function makeSpace(canvas){
+    const pad = 6;
+    function fit(){
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      canvas.__cssW = rect.width;
+      canvas.__cssH = rect.height;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
+    }
+    function toPx(x, y){
+      const w = canvas.__cssW, h = canvas.__cssH;
+      return [ pad + (x/100) * (w - 2*pad), pad + (1 - y/100) * (h - 2*pad) ];
+    }
+    function toLogical(px, py){
+      const w = canvas.__cssW, h = canvas.__cssH;
+      const x = ((px - pad) / (w - 2*pad)) * 100;
+      const y = 100 - ((py - pad) / (h - 2*pad)) * 100;
+      return [ clamp(x,0,100), clamp(y,0,100) ];
+    }
+    return { fit, toPx, toLogical };
+  }
+
+  function drawGrid(ctx, space, canvas){
+    const w = canvas.__cssW, h = canvas.__cssH;
+    ctx.clearRect(0,0,w,h);
+    ctx.save();
+    ctx.strokeStyle = cssVar("--border");
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.6;
+    for(let g=0; g<=100; g+=20){
+      let [x0,y0] = space.toPx(g,0);
+      let [x1,y1] = space.toPx(g,100);
+      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+      let [xa,ya] = space.toPx(0,g);
+      let [xb,yb] = space.toPx(100,g);
+      ctx.beginPath(); ctx.moveTo(xa,ya); ctx.lineTo(xb,yb); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawPoint(ctx, px, py, color, r, opts){
+    opts = opts || {};
+    ctx.save();
+    ctx.globalAlpha = opts.alpha === undefined ? 1 : opts.alpha;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI*2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = opts.strokeWidth || 1.5;
+    ctx.strokeStyle = opts.stroke || cssVar("--surface");
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDiamond(ctx, px, py, size, strokeColor, fillColor){
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(Math.PI/4);
+    ctx.beginPath();
+    ctx.rect(-size/2, -size/2, size, size);
+    if(fillColor){ ctx.fillStyle = fillColor; ctx.fill(); }
+    ctx.setLineDash([3,3]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = strokeColor;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function classColor(cls){ return cls === 0 ? cssVar("--classA") : cssVar("--classB"); }
+  function classTint(cls){ return cls === 0 ? cssVar("--classA-tint") : cssVar("--classB-tint"); }
+
+  // ---------------------------------------------------------------
+  // dataset generators
+  // ---------------------------------------------------------------
+  function genBlobData(seed, centers, n, std){
+    const rng = mulberry32(seed);
+    const pts = [];
+    centers.forEach(function(c){
+      for(let i=0;i<n;i++){
+        const x = clamp(c.x + gaussian(rng)*std, 3, 97);
+        const y = clamp(c.y + gaussian(rng)*std, 3, 97);
+        pts.push({x:x, y:y, cls:c.cls});
+      }
+    });
+    return pts;
+  }
+
+  function genKNNData(seed){
+    return genBlobData(seed, [
+      {x:32, y:66, cls:0}, {x:46, y:40, cls:0},
+      {x:70, y:34, cls:1}, {x:58, y:62, cls:1}
+    ], 15, 9);
+  }
+
+  function genTreeData(seed){
+    // XOR-style quadrants: (low,low) & (high,high) = A ; (low,high) & (high,low) = B
+    const rng = mulberry32(seed);
+    const pts = [];
+    const quads = [
+      {x0:8,x1:44,y0:8,y1:44,cls:0}, {x0:56,x1:92,y0:56,y1:92,cls:0},
+      {x0:8,x1:44,y0:56,y1:92,cls:1}, {x0:56,x1:92,y0:8,y1:44,cls:1}
+    ];
+    quads.forEach(function(q){
+      for(let i=0;i<15;i++){
+        const x = q.x0 + rng()*(q.x1-q.x0);
+        const y = q.y0 + rng()*(q.y1-q.y0);
+        pts.push({x:x,y:y,cls:q.cls});
+      }
+    });
+    return pts;
+  }
+
+  function genLinearData(seed){
+    const pts = genBlobData(seed, [
+      {x:30, y:64, cls:0}, {x:68, y:32, cls:1}
+    ], 22, 11);
+    return pts;
+  }
+
+  function genKernelData(seed){
+    // concentric circles: an inner disc (class A) surrounded by an outer ring
+    // (class B) — no straight line can separate these, which is exactly the
+    // case a kernel (RBF especially) is built to handle.
+    const rng = mulberry32(seed);
+    const pts = [];
+    for(let i=0;i<24;i++){
+      const r = 2 + rng()*11;
+      const th = rng()*Math.PI*2;
+      pts.push({x:50+r*Math.cos(th), y:50+r*Math.sin(th), cls:0});
+    }
+    for(let i=0;i<28;i++){
+      const r = 24 + rng()*13;
+      const th = rng()*Math.PI*2;
+      pts.push({x:clamp(50+r*Math.cos(th),3,97), y:clamp(50+r*Math.sin(th),3,97), cls:1});
+    }
+    return pts;
+  }
+
+  function genEnsembleData(seed){
+    const pts = genBlobData(seed, [
+      {x:30, y:62, cls:0}, {x:70, y:38, cls:1}
+    ], 20, 10);
+    // a small pocket of class B tucked inside class A's territory —
+    // a single stump or line can't carve this out, but many combined can.
+    const rng = mulberry32(seed + 777);
+    for(let i=0;i<7;i++){
+      const x = clamp(24 + gaussian(rng)*4, 3, 97);
+      const y = clamp(72 + gaussian(rng)*4, 3, 97);
+      pts.push({x:x, y:y, cls:1});
+    }
+    return pts;
+  }
+
+  // ---------------------------------------------------------------
+  // shared helpers for linear-boundary & chart modules (SVM, Ensemble)
+  // ---------------------------------------------------------------
+  function solveBoundaryLine(w1, w2, b){
+    // w1*nx + w2*ny + b = 0, n = (v-50)/50 ; returns up to 2 logical-space
+    // points where this line crosses the [0,100]^2 box.
+    const pts = [];
+    function tryX(x){
+      const nx=(x-50)/50;
+      if(Math.abs(w2)<1e-6) return null;
+      const ny = -(w1*nx+b)/w2;
+      const y = ny*50+50;
+      if(y>=0 && y<=100) return {x:x,y:y};
+      return null;
+    }
+    function tryY(y){
+      const ny=(y-50)/50;
+      if(Math.abs(w1)<1e-6) return null;
+      const nx = -(w2*ny+b)/w1;
+      const x = nx*50+50;
+      if(x>=0 && x<=100) return {x:x,y:y};
+      return null;
+    }
+    [tryX(0), tryX(100), tryY(0), tryY(100)].forEach(function(p){ if(p) pts.push(p); });
+    return pts.slice(0,2);
+  }
+
+  function drawAxisSplitLine(ctx, space, stump, color, width, dash){
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    if(dash) ctx.setLineDash(dash);
+    if(stump.axis === "x"){
+      const [x0,y0] = space.toPx(stump.thresh, 0);
+      const [x1,y1] = space.toPx(stump.thresh, 100);
+      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+    } else {
+      const [x0,y0] = space.toPx(0, stump.thresh);
+      const [x1,y1] = space.toPx(100, stump.thresh);
+      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSeriesChart(canvas, history, opts){
+    opts = opts || {};
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width*dpr; canvas.height = rect.height*dpr;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const w = rect.width, h = rect.height;
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle = cssVar("--border");
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0,h-14); ctx.lineTo(w,h-14); ctx.stroke();
+    if(history.length<2) return;
+    const maxV = opts.max!==undefined ? opts.max : (Math.max.apply(null, history) || 1);
+    const minV = opts.min!==undefined ? opts.min : 0;
+    const range = (maxV-minV) || 1;
+    ctx.strokeStyle = cssVar("--accent");
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    history.forEach(function(v,i){
+      const x = (i/(history.length-1)) * (w-8) + 4;
+      const y = 6 + (1 - (v-minV)/range) * (h-26);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    const lastX = w-4, lastY = 6 + (1 - (history[history.length-1]-minV)/range) * (h-26);
+    ctx.fillStyle = cssVar("--accent");
+    ctx.beginPath(); ctx.arc(lastX,lastY,3.2,0,Math.PI*2); ctx.fill();
+  }
+
+  // =================================================================
+  // MODULE 1 — KNN
+  // =================================================================
+  const KNN = (function(){
+    const canvas = document.getElementById("knn-canvas");
+    const space = makeSpace(canvas);
+    let data = genKNNData(1);
+    let k = 5;
+    let query = {x:50, y:50};
+    let showRegion = false;
+    let regionCache = null;
+    let anim = null; // {phase, order, revealCount, startTime}
+
+    function distances(q){
+      return data.map(function(p, i){
+        const d = Math.hypot(p.x-q.x, p.y-q.y);
+        return {i:i, p:p, d:d};
+      }).sort(function(a,b){ return a.d-b.d; });
+    }
+
+    function computeRegion(){
+      const res = 42;
+      const cells = [];
+      for(let gy=0; gy<res; gy++){
+        for(let gx=0; gx<res; gx++){
+          const x = (gx+0.5)/res*100;
+          const y = (gy+0.5)/res*100;
+          const nn = distances({x:x,y:y}).slice(0,k);
+          let a=0,b=0;
+          nn.forEach(function(n){ if(n.p.cls===0) a++; else b++; });
+          cells.push({x:x,y:y,w:100/res,h:100/res,cls: a>=b?0:1});
+        }
+      }
+      regionCache = cells;
+    }
+
+    function vote(order){
+      const top = order.slice(0,k);
+      let a=0,b=0;
+      top.forEach(function(n){ if(n.p.cls===0) a++; else b++; });
+      return {a:a,b:b,pred: a>=b?0:1, top:top};
+    }
+
+    function renderVotes(res){
+      const total = res.a+res.b;
+      const pctA = total? (res.a/total*100):0;
+      const pctB = total? (res.b/total*100):0;
+      const box = document.getElementById("knn-votes");
+      box.innerHTML =
+        '<div class="vote-line"><span class="lab">클래스 A</span><div class="vote-bar-track"><div class="vote-bar-fill" style="width:'+pctA+'%;background:var(--classA)"></div></div><span class="cnt">'+res.a+'</span></div>'+
+        '<div class="vote-line"><span class="lab">클래스 B</span><div class="vote-bar-track"><div class="vote-bar-fill" style="width:'+pctB+'%;background:var(--classB)"></div></div><span class="cnt">'+res.b+'</span></div>';
+    }
+
+    function narrate(html){
+      document.getElementById("knn-narration").innerHTML = html;
+    }
+
+    function startClassify(q){
+      query = q;
+      const order = distances(q);
+      const res = vote(order);
+      anim = { order:order, k:k, start: performance.now(), res:res, duration: reduceMotion?1:Math.min(1400, 180*k) };
+      narrate('<span class="step-label">STEP 1</span><br>질의점에서 모든 점까지의 거리를 계산하는 중입니다&hellip;');
+      renderVotes({a:0,b:0});
+      requestAnimationFrame(tick);
+    }
+
+    function tick(now){
+      if(!anim) return;
+      const t = clamp((now-anim.start)/anim.duration, 0, 1);
+      const revealCount = Math.floor(t*anim.k + 1e-6);
+      draw(revealCount, t);
+      if(revealCount >= anim.k){
+        narrate('<span class="step-label">STEP 3 · 완료</span><br>K='+anim.k+'개의 이웃 중 클래스 A '+anim.res.a+'표, 클래스 B '+anim.res.b+'표 &rarr; <strong>예측: 클래스 '+(anim.res.pred===0?'A':'B')+'</strong>');
+        renderVotes(anim.res);
+        anim = null;
+        return;
+      } else if(revealCount>0){
+        narrate('<span class="step-label">STEP 2</span><br>가장 가까운 이웃 '+revealCount+' / '+anim.k+'개를 확인하는 중입니다&hellip;');
+        const partial = {a:0,b:0};
+        anim.order.slice(0,revealCount).forEach(function(n){ if(n.p.cls===0) partial.a++; else partial.b++; });
+        renderVotes(partial);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function draw(revealCount, t){
+      const ctx = space.fit();
+      drawGrid(ctx, space, canvas);
+
+      if(showRegion){
+        if(!regionCache) computeRegion();
+        regionCache.forEach(function(c){
+          const [px,py] = space.toPx(c.x - c.w/2, c.y + c.h/2);
+          const [px2,py2] = space.toPx(c.x + c.w/2, c.y - c.h/2);
+          ctx.fillStyle = classTint(c.cls);
+          ctx.fillRect(px, py, px2-px, py2-py);
+        });
+      }
+
+      const [qx,qy] = space.toPx(query.x, query.y);
+
+      if(revealCount !== undefined && anim){
+        const order = anim.order;
+        const activeSet = order.slice(0, revealCount);
+        // connecting lines
+        activeSet.forEach(function(n){
+          const [nx,ny] = space.toPx(n.p.x, n.p.y);
+          ctx.save();
+          ctx.strokeStyle = classColor(n.p.cls);
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(qx,qy); ctx.lineTo(nx,ny); ctx.stroke();
+          ctx.restore();
+        });
+        // search radius circle (grows to include the currently-revealing neighbor)
+        const idx = clamp(revealCount, 0, order.length-1);
+        const targetD = order[idx] ? order[idx].d : 0;
+        const frac = (t*anim.k) - Math.floor(t*anim.k);
+        const prevD = revealCount>0 ? order[revealCount-1].d : 0;
+        const r = prevD + (targetD-prevD)*frac;
+        const [rx,] = space.toPx(query.x + r, query.y);
+        ctx.save();
+        ctx.strokeStyle = cssVar("--accent");
+        ctx.globalAlpha = 0.55;
+        ctx.setLineDash([5,4]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(qx, qy, Math.max(0,rx-qx), 0, Math.PI*2); ctx.stroke();
+        ctx.restore();
+      }
+
+      data.forEach(function(p, i){
+        const [px,py] = space.toPx(p.x,p.y);
+        const highlighted = anim && anim.order.slice(0, revealCount||0).some(function(n){return n.i===i;});
+        drawPoint(ctx, px, py, classColor(p.cls), highlighted?6.5:5, {strokeWidth: highlighted?2.4:1.4, stroke: highlighted?cssVar("--ink"):cssVar("--surface")});
+      });
+
+      drawDiamond(ctx, qx, qy, 15, cssVar("--ink"), cssVar("--surface"));
+    }
+
+    function redraw(){ draw(anim?undefined:0, 0); }
+
+    function init(){
+      space.fit();
+      draw(0,0);
+      new ResizeObserver(function(){ regionCache=null; redraw(); }).observe(canvas);
+
+      canvas.addEventListener("pointerdown", function(e){
+        const rect = canvas.getBoundingClientRect();
+        const [lx,ly] = space.toLogical(e.clientX-rect.left, e.clientY-rect.top);
+        document.getElementById("knn-coord").textContent = "x: "+fmt(lx,1)+" / y: "+fmt(ly,1);
+        startClassify({x:lx,y:ly});
+      });
+
+      document.getElementById("knn-k").addEventListener("input", function(e){
+        k = parseInt(e.target.value,10);
+        document.getElementById("knn-k-val").textContent = k;
+        regionCache = null;
+        startClassify(query);
+      });
+
+      document.getElementById("knn-region").addEventListener("change", function(e){
+        showRegion = e.target.checked;
+        regionCache = null;
+        redraw();
+      });
+
+      document.getElementById("knn-random").addEventListener("click", function(){
+        const rng = mulberry32(Date.now() % 100000);
+        startClassify({x: 8+rng()*84, y: 8+rng()*84});
+      });
+
+      document.getElementById("knn-reshuffle").addEventListener("click", function(){
+        data = genKNNData(Math.floor(Math.random()*100000));
+        regionCache = null;
+        anim = null;
+        narrate('<span class="step-label">STEP 0</span><br>새 데이터가 준비되었습니다. 질의점을 클릭해보세요.');
+        renderVotes({a:0,b:0});
+        redraw();
+      });
+    }
+
+    return { init: init, onShow: redraw };
+  })();
+
+  // =================================================================
+  // MODULE 2 — Decision Tree
+  // =================================================================
+  const TREE = (function(){
+    const canvas = document.getElementById("tree-canvas");
+    const space = makeSpace(canvas);
+    const svg = document.getElementById("tree-svg");
+    let data = genTreeData(2);
+    let maxDepth = 3;
+    let root = null;
+    let events = []; // preorder list of {node}
+    let revealIdx = 0;
+    let playTimer = null;
+
+    function gini(points){
+      if(points.length===0) return 0;
+      let a=0; points.forEach(function(p){ if(p.cls===0)a++; });
+      const b = points.length-a;
+      const pa=a/points.length, pb=b/points.length;
+      return 1 - pa*pa - pb*pb;
+    }
+
+    function bestSplit(points){
+      let best = null;
+      ["x","y"].forEach(function(axis){
+        const vals = Array.from(new Set(points.map(function(p){return p[axis];}))).sort(function(a,b){return a-b;});
+        for(let i=0;i<vals.length-1;i++){
+          const thresh = (vals[i]+vals[i+1])/2;
+          const left = points.filter(function(p){return p[axis]<=thresh;});
+          const right = points.filter(function(p){return p[axis]>thresh;});
+          if(left.length===0 || right.length===0) continue;
+          const g = (left.length*gini(left) + right.length*gini(right))/points.length;
+          if(!best || g<best.g){ best = {axis:axis, thresh:thresh, g:g, left:left, right:right}; }
+        }
+      });
+      return best;
+    }
+
+    function majority(points){
+      let a=0; points.forEach(function(p){ if(p.cls===0)a++; });
+      return a>=points.length-a ? 0 : 1;
+    }
+
+    function build(points, depth, region){
+      const g = gini(points);
+      const node = { points:points, gini:g, region:region, depth:depth };
+      const pure = g < 0.03;
+      if(depth>=maxDepth || pure || points.length<6){
+        node.isLeaf = true;
+        node.cls = majority(points);
+        return node;
+      }
+      const split = bestSplit(points);
+      if(!split){
+        node.isLeaf = true;
+        node.cls = majority(points);
+        return node;
+      }
+      node.isLeaf = false;
+      node.axis = split.axis;
+      node.thresh = split.thresh;
+      node.giniAfter = split.g;
+      let leftRegion, rightRegion;
+      if(split.axis==="x"){
+        leftRegion = Object.assign({}, region, {x1:split.thresh});
+        rightRegion = Object.assign({}, region, {x0:split.thresh});
+      } else {
+        leftRegion = Object.assign({}, region, {y1:split.thresh});
+        rightRegion = Object.assign({}, region, {y0:split.thresh});
+      }
+      node.left = build(split.left, depth+1, leftRegion);
+      node.right = build(split.right, depth+1, rightRegion);
+      return node;
+    }
+
+    function flatten(node, list){
+      list.push(node);
+      if(!node.isLeaf){
+        flatten(node.left, list);
+        flatten(node.right, list);
+      }
+      return list;
+    }
+
+    function rebuild(){
+      root = build(data, 0, {x0:0,x1:100,y0:0,y1:100});
+      events = flatten(root, []);
+      revealIdx = 0;
+      renderSVG();
+      updateNarration();
+      redraw();
+    }
+
+    function narrate(html){ document.getElementById("tree-narration").innerHTML = html; }
+
+    function updateNarration(){
+      if(revealIdx===0){
+        narrate('<span class="step-label">STEP 0</span><br>아직 분할이 없습니다. 모든 점이 하나의 영역(지니 '+fmt(root.gini,2)+')에 있습니다.');
+        return;
+      }
+      const node = events[revealIdx-1];
+      if(node.isLeaf){
+        narrate('<span class="step-label">STEP '+revealIdx+' · 리프</span><br>이 영역은 더 나누지 않고 <strong>클래스 '+(node.cls===0?'A':'B')+'</strong>로 확정합니다 (지니 '+fmt(node.gini,2)+', 표본 '+node.points.length+'개).');
+      } else {
+        narrate('<span class="step-label">STEP '+revealIdx+' · 분할</span><br>분할 전 지니 '+fmt(node.gini,2)+' &rarr; <strong>'+(node.axis==="x"?"x":"y")+' &le; '+fmt(node.thresh,1)+'</strong> 기준으로 나누면 가중 평균 지니가 '+fmt(node.giniAfter,2)+'(으)로 낮아집니다.');
+      }
+    }
+
+    function drawRegionBounds(ctx, region, color, alpha){
+      const [px,py] = space.toPx(region.x0, region.y1);
+      const [px2,py2] = space.toPx(region.x1, region.y0);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.fillRect(px,py,px2-px,py2-py);
+      ctx.restore();
+    }
+
+    function redraw(){
+      const ctx = space.fit();
+      drawGrid(ctx, space, canvas);
+
+      for(let i=0;i<revealIdx;i++){
+        const node = events[i];
+        if(node.isLeaf){
+          drawRegionBounds(ctx, node.region, node===events[revealIdx-1]? classTint(node.cls).replace(/[\d.]+\)$/, "0.42)") : classTint(node.cls), 1);
+        }
+      }
+      for(let i=0;i<revealIdx;i++){
+        const node = events[i];
+        if(!node.isLeaf){
+          const r = node.region;
+          ctx.save();
+          ctx.strokeStyle = cssVar("--ink");
+          ctx.lineWidth = 2;
+          ctx.globalAlpha = 0.75;
+          if(node.axis==="x"){
+            const [x0,y0] = space.toPx(node.thresh, r.y0);
+            const [x1,y1] = space.toPx(node.thresh, r.y1);
+            ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+          } else {
+            const [x0,y0] = space.toPx(r.x0, node.thresh);
+            const [x1,y1] = space.toPx(r.x1, node.thresh);
+            ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      data.forEach(function(p){
+        const [px,py] = space.toPx(p.x,p.y);
+        drawPoint(ctx, px, py, classColor(p.cls), 5, {strokeWidth:1.4});
+      });
+    }
+
+    // ---- SVG tree diagram ----
+    function layout(node, depth, x0, x1, out){
+      const x = (x0+x1)/2;
+      const y = 32 + depth*58;
+      const id = out.nodes.length;
+      out.nodes.push({node:node, x:x, y:y, depth:depth, slot:(x1-x0)});
+      const myId = id;
+      if(!node.isLeaf){
+        const li = layout(node.left, depth+1, x0, x, out);
+        const ri = layout(node.right, depth+1, x, x1, out);
+        out.links.push({from:myId, to:li, x1:x, y1:y, x2:out.nodes[li].x, y2:out.nodes[li].y});
+        out.links.push({from:myId, to:ri, x1:x, y1:y, x2:out.nodes[ri].x, y2:out.nodes[ri].y});
+      }
+      return myId;
+    }
+
+    function countLeaves(node){
+      if(node.isLeaf) return 1;
+      return countLeaves(node.left) + countLeaves(node.right);
+    }
+
+    function renderSVG(){
+      const out = {nodes:[], links:[]};
+      const leafCount = countLeaves(root);
+      const totalW = Math.max(520, leafCount*100);
+      layout(root, 0, 10, totalW-10, out);
+      const maxY = Math.max.apply(null, out.nodes.map(function(n){return n.y;})) + 46;
+      svg.setAttribute("viewBox", "0 0 "+totalW+" "+maxY);
+      svg.setAttribute("width", totalW>520 ? totalW : "100%");
+      svg.setAttribute("height", Math.min(maxY,260));
+      let html = "";
+      out.links.forEach(function(l, i){
+        html += '<path class="tlink" data-idx="'+Math.max(l.from,l.to)+'" d="M'+l.x1+','+(l.y1+16)+' C '+l.x1+','+(l.y1+38)+' '+l.x2+','+(l.y2-22)+' '+l.x2+','+(l.y2-16)+'"></path>';
+      });
+      out.nodes.forEach(function(n, i){
+        const node = n.node;
+        const wIdeal = node.isLeaf ? 78 : 96;
+        const w = Math.max(44, Math.min(wIdeal, n.slot - 6));
+        const fs = w < 60 ? 8.5 : 10.5;
+        const fs2 = w < 60 ? 7.5 : 9;
+        const cls = node.isLeaf ? (node.cls===0?"leafA":"leafB") : "";
+        let label1, label2;
+        if(node.isLeaf){
+          label1 = "리프: " + (node.cls===0?"A":"B");
+          label2 = "n="+node.points.length+" g="+fmt(node.gini,2);
+        } else {
+          label1 = (node.axis==="x"?"x":"y") + " ≤ " + fmt(node.thresh,1) + "?";
+          label2 = "n="+node.points.length+" g="+fmt(node.gini,2);
+        }
+        html += '<g transform="translate('+(n.x-w/2)+','+(n.y-16)+')"><g class="tnode '+cls+'" data-idx="'+i+'">'+
+          '<rect width="'+w+'" height="34" rx="8"></rect>'+
+          '<text class="cond" x="'+(w/2)+'" y="14" text-anchor="middle" font-size="'+fs+'">'+label1+'</text>'+
+          '<text x="'+(w/2)+'" y="27" text-anchor="middle" font-size="'+fs2+'" opacity="0.7">'+label2+'</text>'+
+          '</g></g>';
+      });
+      svg.innerHTML = html;
+      applyReveal();
+    }
+
+    function applyReveal(){
+      const nodeEls = svg.querySelectorAll(".tnode");
+      const linkEls = svg.querySelectorAll(".tlink");
+      nodeEls.forEach(function(el){
+        const idx = parseInt(el.getAttribute("data-idx"),10);
+        el.classList.toggle("show", idx < revealIdx);
+      });
+      linkEls.forEach(function(el){
+        const idx = parseInt(el.getAttribute("data-idx"),10);
+        el.classList.toggle("show", idx < revealIdx);
+      });
+    }
+
+    function step(){
+      if(revealIdx < events.length){
+        revealIdx++;
+        applyReveal();
+        updateNarration();
+        redraw();
+      }
+      if(revealIdx >= events.length){ stopPlay(); }
+    }
+
+    function stopPlay(){
+      if(playTimer){ clearInterval(playTimer); playTimer = null; }
+      document.getElementById("tree-play-label").textContent = "자동 재생";
+    }
+
+    function init(){
+      space.fit();
+      rebuild();
+      new ResizeObserver(redraw).observe(canvas);
+
+      document.getElementById("tree-step").addEventListener("click", function(){ stopPlay(); step(); });
+
+      document.getElementById("tree-play").addEventListener("click", function(){
+        if(playTimer){ stopPlay(); return; }
+        document.getElementById("tree-play-label").textContent = "일시정지";
+        playTimer = setInterval(step, reduceMotion?400:1000);
+      });
+
+      document.getElementById("tree-reset").addEventListener("click", function(){
+        stopPlay();
+        revealIdx = 0;
+        applyReveal();
+        updateNarration();
+        redraw();
+      });
+
+      document.getElementById("tree-depth").addEventListener("input", function(e){
+        maxDepth = parseInt(e.target.value,10);
+        document.getElementById("tree-depth-val").textContent = maxDepth;
+        stopPlay();
+        rebuild();
+      });
+
+      document.getElementById("tree-reshuffle").addEventListener("click", function(){
+        stopPlay();
+        data = genTreeData(Math.floor(Math.random()*100000));
+        rebuild();
+      });
+    }
+
+    return { init: init, onShow: redraw };
+  })();
+
+  // =================================================================
+  // MODULE 3 — Perceptron / Logistic Regression
+  // =================================================================
+  const LINEAR = (function(){
+    const canvas = document.getElementById("lin-canvas");
+    const space = makeSpace(canvas);
+    const chart = document.getElementById("lin-chart");
+    let data = genLinearData(3);
+    let mode = "perceptron";
+    let w1=0, w2=0, b=0;
+    let epoch = 0;
+    let history = [];
+    let playTimer = null;
+    let lrSteps = [0.01,0.02,0.03,0.04,0.06,0.08,0.10,0.14,0.18,0.22,0.28,0.34,0.40,0.48,0.56,0.64,0.74,0.84,0.94,1.0];
+    let lr = 0.06;
+
+    function norm(p){ return { x:(p.x-50)/50, y:(p.y-50)/50 }; }
+
+    function sigmoid(z){ return 1/(1+Math.exp(-z)); }
+
+    function predictRaw(p){
+      const n = norm(p);
+      return w1*n.x + w2*n.y + b;
+    }
+
+    function perceptronEpoch(){
+      let errors = 0;
+      data.forEach(function(p){
+        const n = norm(p);
+        const y = p.cls===0 ? -1 : 1;
+        const raw = w1*n.x + w2*n.y + b;
+        const pred = raw >= 0 ? 1 : -1;
+        if(pred !== y){
+          w1 += lr*y*n.x;
+          w2 += lr*y*n.y;
+          b += lr*y;
+          errors++;
+        }
+      });
+      return errors;
+    }
+
+    function logisticEpoch(){
+      let gw1=0, gw2=0, gb=0, loss=0;
+      data.forEach(function(p){
+        const n = norm(p);
+        const y = p.cls===0?0:1;
+        const z = w1*n.x + w2*n.y + b;
+        const yhat = sigmoid(z);
+        const err = yhat - y;
+        gw1 += err*n.x; gw2 += err*n.y; gb += err;
+        const eps=1e-9;
+        loss += -(y*Math.log(yhat+eps) + (1-y)*Math.log(1-yhat+eps));
+      });
+      const N = data.length;
+      w1 -= lr*gw1/N; w2 -= lr*gw2/N; b -= lr*gb/N;
+      return loss/N;
+    }
+
+    function resetWeights(){
+      w1=0.15; w2=-0.1; b=0; epoch=0; history=[];
+      stopPlay();
+      updatePanels(null);
+      redraw();
+      drawChart();
+    }
+
+    function narrate(html){ document.getElementById("lin-narration").innerHTML = html; }
+
+    function updatePanels(metric){
+      document.getElementById("lin-epoch").textContent = epoch;
+      document.getElementById("lin-weights").textContent = fmt(w1,2)+", "+fmt(w2,2)+", "+fmt(b,2);
+      const metricLab = document.getElementById("lin-metric-row").querySelector(".k");
+      metricLab.textContent = mode==="perceptron" ? "오분류 개수" : "평균 로그 손실";
+      document.getElementById("lin-metric").textContent = metric===null||metric===undefined ? "–" : fmt(metric, mode==="perceptron"?0:3);
+      document.getElementById("lin-chart-title").textContent = mode==="perceptron" ? "오분류 개수" : "평균 로그 손실";
+    }
+
+    function step(){
+      let metric;
+      if(mode==="perceptron"){
+        metric = perceptronEpoch();
+        epoch++;
+        narrate('<span class="step-label">EPOCH '+epoch+'</span><br>틀리게 예측한 점마다 가중치를 <strong>정답 방향으로</strong> 조금 이동했습니다. 이번 에폭 오분류: <strong>'+metric+'개</strong>.');
+      } else {
+        metric = logisticEpoch();
+        epoch++;
+        narrate('<span class="step-label">EPOCH '+epoch+'</span><br>모든 점의 예측 오차를 평균 내 경사하강법으로 가중치를 <strong>손실이 줄어드는 방향</strong>으로 이동했습니다. 평균 로그 손실: <strong>'+fmt(metric,3)+'</strong>.');
+      }
+      history.push(metric);
+      updatePanels(metric);
+      redraw();
+      drawChart();
+      if(mode==="perceptron" && metric===0){ stopPlay(); }
+    }
+
+    function stopPlay(){
+      if(playTimer){ clearInterval(playTimer); playTimer=null; }
+      document.getElementById("lin-play-label").textContent = "자동 학습";
+    }
+
+    function boundaryEndpoints(){
+      // w1*nx + w2*ny + b = 0, n = (x-50)/50
+      // solve for two edge crossings in logical [0,100]^2
+      const pts = [];
+      function tryX(x){
+        const nx=(x-50)/50;
+        if(Math.abs(w2)<1e-6) return null;
+        const ny = -(w1*nx+b)/w2;
+        const y = ny*50+50;
+        if(y>=0 && y<=100) return {x:x,y:y};
+        return null;
+      }
+      function tryY(y){
+        const ny=(y-50)/50;
+        if(Math.abs(w1)<1e-6) return null;
+        const nx = -(w2*ny+b)/w1;
+        const x = nx*50+50;
+        if(x>=0 && x<=100) return {x:x,y:y};
+        return null;
+      }
+      [tryX(0), tryX(100), tryY(0), tryY(100)].forEach(function(p){ if(p) pts.push(p); });
+      return pts.slice(0,2);
+    }
+
+    function redraw(){
+      const ctx = space.fit();
+      drawGrid(ctx, space, canvas);
+
+      // probability / region shading
+      const res = 40;
+      for(let gy=0; gy<res; gy++){
+        for(let gx=0; gx<res; gx++){
+          const x = (gx+0.5)/res*100;
+          const y = (gy+0.5)/res*100;
+          const raw = predictRaw({x:x,y:y});
+          let alpha, cls;
+          if(mode==="logistic"){
+            const p = sigmoid(raw);
+            cls = p>=0.5 ? 1 : 0;
+            alpha = Math.abs(p-0.5)*0.5;
+          } else {
+            cls = raw>=0 ? 1 : 0;
+            alpha = 0.14;
+          }
+          const [px,py] = space.toPx(x-100/res/2, y+100/res/2);
+          const [px2,py2] = space.toPx(x+100/res/2, y-100/res/2);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = cls===0? cssVar("--classA") : cssVar("--classB");
+          ctx.fillRect(px,py,px2-px,py2-py);
+          ctx.restore();
+        }
+      }
+
+      const ends = boundaryEndpoints();
+      if(ends.length===2){
+        const [x0,y0] = space.toPx(ends[0].x, ends[0].y);
+        const [x1,y1] = space.toPx(ends[1].x, ends[1].y);
+        ctx.save();
+        ctx.strokeStyle = cssVar("--ink");
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+        ctx.restore();
+      }
+
+      data.forEach(function(p){
+        const [px,py] = space.toPx(p.x,p.y);
+        drawPoint(ctx, px, py, classColor(p.cls), 5, {strokeWidth:1.4});
+      });
+    }
+
+    function drawChart(){
+      const dpr = window.devicePixelRatio || 1;
+      const rect = chart.getBoundingClientRect();
+      chart.width = rect.width*dpr; chart.height = rect.height*dpr;
+      const ctx = chart.getContext("2d");
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0,0,w,h);
+      ctx.strokeStyle = cssVar("--border");
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0,h-14); ctx.lineTo(w,h-14); ctx.stroke();
+      if(history.length<2) return;
+      const maxV = Math.max.apply(null, history) || 1;
+      ctx.strokeStyle = cssVar("--accent");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      history.forEach(function(v,i){
+        const x = (i/(history.length-1)) * (w-8) + 4;
+        const y = 6 + (1 - v/maxV) * (h-26);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.stroke();
+      const lastX = w-4, lastY = 6 + (1 - history[history.length-1]/maxV) * (h-26);
+      ctx.fillStyle = cssVar("--accent");
+      ctx.beginPath(); ctx.arc(lastX,lastY,3.2,0,Math.PI*2); ctx.fill();
+    }
+
+    function setMode(m){
+      mode = m;
+      document.querySelectorAll("#lin-mode button").forEach(function(btn){
+        btn.setAttribute("aria-pressed", btn.dataset.mode===m ? "true":"false");
+      });
+      document.getElementById("lin-formula").innerHTML = m==="perceptron" ?
+        'ŷ <span class="op">=</span> sign(w₁x + w₂y + b)<br>틀렸다면: w <span class="op">←</span> w + η·y·x, &nbsp;b <span class="op">←</span> b + η·y' :
+        'ŷ <span class="op">=</span> σ(w₁x + w₂y + b), &nbsp;σ(z)=1/(1+e⁻ᶻ)<br>손실이 줄어드는 방향으로: w <span class="op">←</span> w − η·∇loss';
+      resetWeights();
+    }
+
+    function init(){
+      space.fit();
+      updatePanels(null);
+      redraw();
+      drawChart();
+      new ResizeObserver(function(){ redraw(); drawChart(); }).observe(canvas);
+
+      document.getElementById("lin-step").addEventListener("click", function(){ stopPlay(); step(); });
+      document.getElementById("lin-play").addEventListener("click", function(){
+        if(playTimer){ stopPlay(); return; }
+        document.getElementById("lin-play-label").textContent = "일시정지";
+        playTimer = setInterval(step, reduceMotion?250:450);
+      });
+      document.getElementById("lin-reset").addEventListener("click", resetWeights);
+      document.getElementById("lin-reshuffle").addEventListener("click", function(){
+        stopPlay();
+        data = genLinearData(Math.floor(Math.random()*100000));
+        resetWeights();
+      });
+
+      document.querySelectorAll("#lin-mode button").forEach(function(btn){
+        btn.addEventListener("click", function(){ stopPlay(); setMode(btn.dataset.mode); });
+      });
+
+      document.getElementById("lin-lr").addEventListener("input", function(e){
+        const idx = parseInt(e.target.value,10)-1;
+        lr = lrSteps[idx];
+        document.getElementById("lin-lr-val").textContent = fmt(lr,2);
+      });
+      lr = lrSteps[5];
+    }
+
+    return { init: init, onShow: function(){ redraw(); drawChart(); } };
+  })();
+
+  // =================================================================
+  // MODULE 4 — SVM (커널 소프트 마진 서포트 벡터 머신 — kernel Pegasos)
+  // =================================================================
+  const SVM = (function(){
+    const canvas = document.getElementById("svm-canvas");
+    const space = makeSpace(canvas);
+    const chart = document.getElementById("svm-chart");
+    let data = genKernelData(5);
+    let kernelType = "linear";
+    const cSteps=[0.3,0.5,0.8,1.2,2,3,5,7,10,15,20,30,45,65,90,120];
+    let C = cSteps[8];
+    const gammaSteps=[0.5,1,2,4,7,10,15,20,28,38,50,65];
+    let gamma = gammaSteps[5];
+
+    let Kmat = null;       // cached kernel matrix (N x N), incl. +1 bias term
+    let alpha = null;      // Pegasos support counts, one per training point
+    let T = 0;             // total point-updates processed so far
+    let epoch = 0, history = [], trainErrHistory = [];
+    let playTimer = null;
+
+    function norm(p){ return {x:(p.x-50)/50, y:(p.y-50)/50}; }
+
+    function kernelRaw(n1, n2){
+      const dot = n1.x*n2.x + n1.y*n2.y;
+      if(kernelType==="linear") return dot;
+      if(kernelType==="rbf"){
+        const dx=n1.x-n2.x, dy=n1.y-n2.y;
+        return Math.exp(-gamma*(dx*dx+dy*dy));
+      }
+      return Math.pow((gamma/15)*dot+1, 3); // poly, degree fixed at 3 (gamma rescaled so the shared slider stays well-behaved)
+    }
+    function kernelEff(n1,n2){ return kernelRaw(n1,n2) + 1; } // +1 folds in a bias term
+
+    function buildKernelMatrix(){
+      const N = data.length;
+      const nd = data.map(norm);
+      Kmat = [];
+      for(let i=0;i<N;i++){
+        const row = new Array(N);
+        for(let j=0;j<N;j++){ row[j] = kernelEff(nd[i], nd[j]); }
+        Kmat.push(row);
+      }
+    }
+
+    function lambdaVal(){ return 1/(C*data.length); }
+
+    // decision score for a training point index i, using the CURRENT alpha/T
+    function scoreTrainIdx(i){
+      const N = data.length;
+      const scale = T>0 ? 1/(lambdaVal()*T) : 0;
+      let s = 0;
+      for(let j=0;j<N;j++){ s += alpha[j]*(data[j].cls===0?-1:1)*Kmat[i][j]; }
+      return scale*s;
+    }
+
+    // decision score for an arbitrary (grid/query) point
+    function scorePoint(p){
+      if(T===0) return 0;
+      const n = norm(p);
+      const scale = 1/(lambdaVal()*T);
+      let s = 0;
+      for(let j=0;j<data.length;j++){
+        s += alpha[j]*(data[j].cls===0?-1:1)*kernelEff(n, norm(data[j]));
+      }
+      return scale*s;
+    }
+
+    function supportVectors(){
+      if(T===0) return [];
+      return data.filter(function(p,i){
+        const y = p.cls===0?-1:1;
+        return y*scoreTrainIdx(i) <= 1.02;
+      });
+    }
+
+    // for the linear kernel only: recover an explicit (w1,w2,b) so we can
+    // reuse the straight boundary + margin-line drawing helpers.
+    function linearWeights(){
+      const scale = T>0 ? 1/(lambdaVal()*T) : 0;
+      let w1=0,w2=0,bTerm=0;
+      data.forEach(function(p,j){
+        const y = p.cls===0?-1:1;
+        const n = norm(p);
+        w1 += alpha[j]*y*n.x;
+        w2 += alpha[j]*y*n.y;
+        bTerm += alpha[j]*y;
+      });
+      return { w1:w1*scale, w2:w2*scale, b:bTerm*scale };
+    }
+
+    function trainEpoch(){
+      const N = data.length;
+      const order = data.map(function(_,i){return i;});
+      for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=order[i]; order[i]=order[j]; order[j]=tmp; }
+      order.forEach(function(i){
+        T++;
+        const margin = (data[i].cls===0?-1:1) * scoreTrainIdx(i);
+        if(margin < 1){ alpha[i] += 1; }
+      });
+      let hinge=0, wrong=0;
+      for(let i=0;i<N;i++){
+        const y = data[i].cls===0?-1:1;
+        const s = scoreTrainIdx(i);
+        hinge += Math.max(0, 1-y*s);
+        if(y*s < 0) wrong++;
+      }
+      return { avgHinge: hinge/N, trainErr: wrong/N };
+    }
+
+    function narrate(html){ document.getElementById("svm-narration").innerHTML = html; }
+
+    function kernelLabel(){
+      if(kernelType==="linear") return "선형 (linear)";
+      if(kernelType==="rbf") return "RBF (γ="+fmt(gamma,1)+")";
+      return "다항식 (γ="+fmt(gamma,1)+", degree=3)";
+    }
+
+    function updatePanels(metric, trainErr){
+      document.getElementById("svm-epoch").textContent = epoch;
+      document.getElementById("svm-kernel-label").textContent = kernelLabel();
+      document.getElementById("svm-metric").textContent = (metric===null||metric===undefined) ? "–" : fmt(metric,3);
+      document.getElementById("svm-trainerr").textContent = (trainErr===null||trainErr===undefined) ? "–" : fmt(trainErr*100,1)+"%";
+      document.getElementById("svm-sv-count").textContent = supportVectors().length;
+    }
+
+    function updateFormula(){
+      const kdesc = kernelType==="linear" ? "K(x,z) = x·z &nbsp;(선형 커널)" :
+                    kernelType==="rbf" ? "K(x,z) = exp(−γ‖x−z‖²) &nbsp;(RBF 커널)" :
+                    "K(x,z) = (γ·x·z + 1)³ &nbsp;(다항식 커널, 차수 3)";
+      const note = kernelType==="linear" ?
+        "직선 하나로 안쪽 원과 바깥 고리를 나눌 수 없어 <span class=\"op\">항상 오차가 남습니다</span>" :
+        "커널이 점들을 더 높은 차원으로 옮겨 계산해, 원래 공간에서는 <span class=\"op\">곡선 경계</span>로 보입니다";
+      document.getElementById("svm-formula").innerHTML =
+        kdesc + '<br>f(x) <span class="op">=</span> Σ αᵢyᵢK(xᵢ,x) &nbsp;/&nbsp; ŷ=sign(f(x))<br>' + note;
+    }
+
+    function resetTraining(){
+      alpha = data.map(function(){ return 0; });
+      T = 0; epoch = 0; history = []; trainErrHistory = [];
+      stopPlay();
+      narrate('<span class="step-label">EPOCH 0</span><br>&ldquo;한 스텝 학습&rdquo;을 눌러 학습이 진행되는 과정을 보세요.'+(kernelType==="linear" ? " 안쪽 원과 바깥 고리는 직선 하나로는 나눌 수 없어요 — 선형 커널이 왜 실패하는지 먼저 확인해보세요." : ""));
+      updatePanels(null,null);
+      updateFormula();
+      redraw();
+      drawSeriesChart(chart, history);
+    }
+
+    function step(){
+      const r = trainEpoch();
+      epoch++;
+      const svCount = supportVectors().length;
+      const failing = kernelType==="linear" && r.trainErr > 0.05;
+      narrate('<span class="step-label">EPOCH '+epoch+'</span><br>마진을 침범했거나 마진 위에 걸친 <strong>서포트 벡터 '+svCount+'개</strong>가 결정 함수에 반영되고 있습니다. 힌지 손실: <strong>'+fmt(r.avgHinge,3)+'</strong>, 훈련 오차율: <strong>'+fmt(r.trainErr*100,1)+'%</strong>'+(failing ? '<br><span style="color:var(--classA)">선형 커널은 원형 경계를 표현할 수 없어 오차가 줄지 않습니다 — RBF나 다항식 커널로 바꿔보세요.</span>' : ''));
+      history.push(r.avgHinge);
+      trainErrHistory.push(r.trainErr*100);
+      updatePanels(r.avgHinge, r.trainErr);
+      redraw();
+      drawSeriesChart(chart, history);
+    }
+
+    function stopPlay(){
+      if(playTimer){ clearInterval(playTimer); playTimer=null; }
+      document.getElementById("svm-play-label").textContent = "자동 학습";
+    }
+
+    function redraw(){
+      const ctx = space.fit();
+      drawGrid(ctx, space, canvas);
+
+      const res = 42;
+      for(let gy=0; gy<res; gy++){
+        for(let gx=0; gx<res; gx++){
+          const x = (gx+0.5)/res*100, y = (gy+0.5)/res*100;
+          const cls = scorePoint({x:x,y:y}) >= 0 ? 1 : 0;
+          const [px,py] = space.toPx(x-100/res/2, y+100/res/2);
+          const [px2,py2] = space.toPx(x+100/res/2, y-100/res/2);
+          ctx.save();
+          ctx.globalAlpha = 0.14;
+          ctx.fillStyle = cls===0 ? cssVar("--classA") : cssVar("--classB");
+          ctx.fillRect(px,py,px2-px,py2-py);
+          ctx.restore();
+        }
+      }
+
+      if(kernelType==="linear" && T>0){
+        const lw = linearWeights();
+        [lw.b-1, lw.b+1].forEach(function(bOffset){
+          const ends = solveBoundaryLine(lw.w1,lw.w2,bOffset);
+          if(ends.length===2){
+            const [x0,y0] = space.toPx(ends[0].x, ends[0].y);
+            const [x1,y1] = space.toPx(ends[1].x, ends[1].y);
+            ctx.save();
+            ctx.strokeStyle = cssVar("--ink-faint");
+            ctx.setLineDash([5,4]);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+            ctx.restore();
+          }
+        });
+        const b0 = solveBoundaryLine(lw.w1,lw.w2,lw.b);
+        if(b0.length===2){
+          const [x0,y0] = space.toPx(b0[0].x, b0[0].y);
+          const [x1,y1] = space.toPx(b0[1].x, b0[1].y);
+          ctx.save();
+          ctx.strokeStyle = cssVar("--ink");
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      const svs = supportVectors();
+      data.forEach(function(p){
+        const [px,py] = space.toPx(p.x,p.y);
+        const isSV = svs.indexOf(p) !== -1;
+        drawPoint(ctx, px, py, classColor(p.cls), isSV?6.5:5, {strokeWidth: isSV?2.6:1.4, stroke: isSV?cssVar("--accent"):cssVar("--surface")});
+      });
+    }
+
+    function setKernel(k){
+      kernelType = k;
+      document.querySelectorAll("#svm-kernel button").forEach(function(btn){
+        btn.setAttribute("aria-pressed", btn.dataset.kernel===k ? "true":"false");
+      });
+      document.getElementById("svm-gamma-row").style.display = k==="linear" ? "none" : "";
+      buildKernelMatrix();
+      resetTraining();
+    }
+
+    function init(){
+      space.fit();
+      buildKernelMatrix();
+      alpha = data.map(function(){ return 0; });
+      updatePanels(null,null);
+      updateFormula();
+      redraw();
+      drawSeriesChart(chart, history);
+      new ResizeObserver(function(){ redraw(); drawSeriesChart(chart, history); }).observe(canvas);
+
+      document.getElementById("svm-step").addEventListener("click", function(){ stopPlay(); step(); });
+      document.getElementById("svm-play").addEventListener("click", function(){
+        if(playTimer){ stopPlay(); return; }
+        document.getElementById("svm-play-label").textContent = "일시정지";
+        playTimer = setInterval(step, reduceMotion?280:450);
+      });
+      document.getElementById("svm-reset").addEventListener("click", resetTraining);
+      document.getElementById("svm-reshuffle").addEventListener("click", function(){
+        stopPlay();
+        data = genKernelData(Math.floor(Math.random()*100000));
+        buildKernelMatrix();
+        resetTraining();
+      });
+      document.getElementById("svm-c").addEventListener("input", function(e){
+        const idx = parseInt(e.target.value,10)-1;
+        C = cSteps[idx];
+        document.getElementById("svm-c-val").textContent = fmt(C, C<1?2:1);
+      });
+      document.getElementById("svm-c-val").textContent = fmt(C, C<1?2:1);
+
+      document.getElementById("svm-gamma").addEventListener("input", function(e){
+        const idx = parseInt(e.target.value,10)-1;
+        gamma = gammaSteps[idx];
+        document.getElementById("svm-gamma-val").textContent = fmt(gamma,1);
+        buildKernelMatrix();
+        resetTraining();
+      });
+      document.getElementById("svm-gamma-val").textContent = fmt(gamma,1);
+
+      document.querySelectorAll("#svm-kernel button").forEach(function(btn){
+        btn.addEventListener("click", function(){ setKernel(btn.dataset.kernel); });
+      });
+      document.getElementById("svm-gamma-row").style.display = "none";
+    }
+
+    return { init: init, onShow: function(){ redraw(); drawSeriesChart(chart, history); } };
+  })();
+
+  // =================================================================
+  // MODULE 5 — Ensemble (Random Forest / GBM)
+  // =================================================================
+  const ENSEMBLE = (function(){
+    const canvas = document.getElementById("ens-canvas");
+    const space = makeSpace(canvas);
+    const chart = document.getElementById("ens-chart");
+    let data = genEnsembleData(21);
+    let submode = "bagging"; // "bagging" = Random Forest, "boosting" = GBM
+
+    function majority(labels){
+      let a=0,bb=0;
+      labels.forEach(function(l){ if(l===0) a++; else bb++; });
+      return a>=bb ? 0 : 1;
+    }
+
+    function trainingAccuracy(predictFn){
+      let correct=0;
+      data.forEach(function(p){ if(predictFn(p)===p.cls) correct++; });
+      return correct/data.length;
+    }
+
+    // ---- classification stump fit (Gini), restricted to a given feature subset ----
+    // this is the "weak learner" shared building block for both trees below.
+    function weightedStumpFit(points, weights, axes){
+      axes = axes || ["x","y"];
+      const totalW = weights.reduce(function(a,b2){return a+b2;}, 0) || 1;
+      let best = null;
+      axes.forEach(function(axis){
+        const idx = points.map(function(p,i){return i;}).sort(function(a,b2){ return points[a][axis]-points[b2][axis]; });
+        let wA=0, wB=0;
+        idx.forEach(function(i){ if(points[i].cls===0) wA+=weights[i]; else wB+=weights[i]; });
+        let leftA=0, leftB=0;
+        for(let k=0;k<idx.length-1;k++){
+          const i = idx[k];
+          if(points[i].cls===0) leftA+=weights[i]; else leftB+=weights[i];
+          const thisV = points[i][axis], nextV = points[idx[k+1]][axis];
+          if(thisV===nextV) continue;
+          const thresh = (thisV+nextV)/2;
+          const rightA = wA-leftA, rightB = wB-leftB;
+          const leftTotal = leftA+leftB, rightTotal = rightA+rightB;
+          if(leftTotal<=0 || rightTotal<=0) continue;
+          const giniL = 1-(leftA/leftTotal)*(leftA/leftTotal)-(leftB/leftTotal)*(leftB/leftTotal);
+          const giniR = 1-(rightA/rightTotal)*(rightA/rightTotal)-(rightB/rightTotal)*(rightB/rightTotal);
+          const score = (leftTotal*giniL + rightTotal*giniR)/totalW;
+          const leftCls = leftA>=leftB?0:1;
+          const rightCls = rightA>=rightB?0:1;
+          const errW = (leftCls===0?leftB:leftA) + (rightCls===0?rightB:rightA);
+          if(!best || score<best.score){
+            best = { axis:axis, thresh:thresh, leftCls:leftCls, rightCls:rightCls, score:score, err: errW/totalW };
+          }
+        }
+      });
+      if(!best){
+        let a=0,bb=0;
+        points.forEach(function(p,i){ if(p.cls===0) a+=weights[i]; else bb+=weights[i]; });
+        const cls = a>=bb?0:1;
+        best = { axis:axes[0], thresh:100.5, leftCls:cls, rightCls:cls, score:0, err:(cls===0?bb:a)/totalW };
+      }
+      best.predict = function(p){ return p[best.axis] <= best.thresh ? best.leftCls : best.rightCls; };
+      return best;
+    }
+
+    // ---- Random Forest tree: at EVERY split, only a randomly-chosen single
+    // feature is even considered (this is the real "feature subsampling"
+    // random forests use — with only x/y available here, that means each
+    // split looks at just x OR just y, chosen at random, never both). ----
+    function buildRFTree(points, weights, depth, maxDepth){
+      const axis = Math.random() < 0.5 ? "x" : "y";
+      const stump = weightedStumpFit(points, weights, [axis]);
+      if(depth+1 >= maxDepth || points.length < 6){
+        return { predict: stump.predict, stump: stump };
+      }
+      const leftIdx=[], rightIdx=[];
+      points.forEach(function(p,i){ (p[stump.axis]<=stump.thresh ? leftIdx : rightIdx).push(i); });
+      if(leftIdx.length<3 || rightIdx.length<3){ return { predict: stump.predict, stump: stump }; }
+      const leftNode = buildRFTree(leftIdx.map(function(i){return points[i];}), leftIdx.map(function(i){return weights[i];}), depth+1, maxDepth);
+      const rightNode = buildRFTree(rightIdx.map(function(i){return points[i];}), rightIdx.map(function(i){return weights[i];}), depth+1, maxDepth);
+      return { predict: function(p){ return p[stump.axis]<=stump.thresh ? leftNode.predict(p) : rightNode.predict(p); }, stump: stump };
+    }
+
+    // ---- Random Forest ----
+    let bagTrees = [];
+    let bagAccHistory = [];
+
+    function bagCombinedPredict(p){
+      if(bagTrees.length===0) return 0;
+      return majority(bagTrees.map(function(t){ return t.predict(p); }));
+    }
+
+    function bagAddTree(){
+      const rng = mulberry32(Math.floor(Math.random()*1e9));
+      const idxSet = new Set();
+      const sampled = [];
+      for(let i=0;i<data.length;i++){
+        const pick = Math.floor(rng()*data.length);
+        idxSet.add(pick);
+        sampled.push(data[pick]);
+      }
+      const tree = buildRFTree(sampled, sampled.map(function(){return 1;}), 0, 3);
+      bagTrees.push(tree);
+      const acc = trainingAccuracy(bagCombinedPredict);
+      bagAccHistory.push(acc*100);
+      return { idxSet: idxSet, acc: acc, rootAxis: tree.stump.axis };
+    }
+
+    function bagReset(){ bagTrees = []; bagAccHistory = []; }
+
+    function drawBagging(highlightSet){
+      const ctx = space.fit();
+      drawGrid(ctx, space, canvas);
+      const res = 42;
+      if(bagTrees.length>0){
+        for(let gy=0; gy<res; gy++){
+          for(let gx=0; gx<res; gx++){
+            const x=(gx+0.5)/res*100, y=(gy+0.5)/res*100;
+            const cls = bagCombinedPredict({x:x,y:y});
+            const [px,py] = space.toPx(x-100/res/2, y+100/res/2);
+            const [px2,py2] = space.toPx(x+100/res/2, y-100/res/2);
+            ctx.save(); ctx.fillStyle = classTint(cls); ctx.fillRect(px,py,px2-px,py2-py); ctx.restore();
+          }
+        }
+      }
+      data.forEach(function(p,i){
+        const [px,py] = space.toPx(p.x,p.y);
+        const faded = highlightSet && !highlightSet.has(i);
+        const boosted = highlightSet && highlightSet.has(i);
+        drawPoint(ctx, px, py, classColor(p.cls), boosted?6.5:5, {strokeWidth: boosted?2.4:1.4, stroke: boosted?cssVar("--ink"):cssVar("--surface"), alpha: faded?0.28:1});
+      });
+    }
+
+    // ---- regression tree (SSE split search) for GBM's residual-fitting ----
+    function sseSplitFit(points, residuals){
+      let best = null;
+      ["x","y"].forEach(function(axis){
+        const idx = points.map(function(p,i){return i;}).sort(function(a,b2){ return points[a][axis]-points[b2][axis]; });
+        const n = idx.length;
+        let sumAll=0, sumSqAll=0;
+        idx.forEach(function(i){ sumAll+=residuals[i]; sumSqAll+=residuals[i]*residuals[i]; });
+        let leftSum=0, leftSumSq=0;
+        for(let k=0;k<n-1;k++){
+          const i = idx[k];
+          leftSum += residuals[i]; leftSumSq += residuals[i]*residuals[i];
+          const thisV = points[i][axis], nextV = points[idx[k+1]][axis];
+          if(thisV===nextV) continue;
+          const thresh = (thisV+nextV)/2;
+          const nl = k+1, nr = n-nl;
+          if(nl<1 || nr<1) continue;
+          const rightSum = sumAll-leftSum, rightSumSq = sumSqAll-leftSumSq;
+          const sseL = leftSumSq - (leftSum*leftSum)/nl;
+          const sseR = rightSumSq - (rightSum*rightSum)/nr;
+          const sse = sseL + sseR;
+          if(!best || sse<best.sse){
+            best = { axis:axis, thresh:thresh, sse:sse };
+          }
+        }
+      });
+      if(!best){ best = { axis:"x", thresh:100.5, sse:0 }; }
+      return best;
+    }
+
+    function regLeafVal(residuals, hessians){
+      let sr=0, sh=0;
+      for(let i=0;i<residuals.length;i++){ sr+=residuals[i]; sh+=hessians[i]; }
+      return sr/(sh+1e-6);
+    }
+
+    function buildRegressionTree(points, residuals, hessians, depth, maxDepth){
+      const split = sseSplitFit(points, residuals);
+      if(depth+1 >= maxDepth || points.length < 6){
+        const val = regLeafVal(residuals, hessians);
+        return { predict: function(){ return val; }, split: split, leafVal: val };
+      }
+      const leftIdx=[], rightIdx=[];
+      points.forEach(function(p,i){ (p[split.axis]<=split.thresh ? leftIdx : rightIdx).push(i); });
+      if(leftIdx.length<3 || rightIdx.length<3){
+        const val = regLeafVal(residuals, hessians);
+        return { predict: function(){ return val; }, split: split, leafVal: val };
+      }
+      const lp=leftIdx.map(function(i){return points[i];}), lr=leftIdx.map(function(i){return residuals[i];}), lh=leftIdx.map(function(i){return hessians[i];});
+      const rp=rightIdx.map(function(i){return points[i];}), rr=rightIdx.map(function(i){return residuals[i];}), rh=rightIdx.map(function(i){return hessians[i];});
+      const leftNode = buildRegressionTree(lp, lr, lh, depth+1, maxDepth);
+      const rightNode = buildRegressionTree(rp, rr, rh, depth+1, maxDepth);
+      return { predict: function(p){ return p[split.axis]<=split.thresh ? leftNode.predict(p) : rightNode.predict(p); }, split: split };
+    }
+
+    function sigmoid(z){ return 1/(1+Math.exp(-z)); }
+
+    // ---- Gradient Boosting Machine (binary logistic loss) ----
+    let gbmF = null;          // current accumulated log-odds score per training point
+    let gbmInitLogOdds = 0;
+    let gbmTrees = [];        // [{tree}]
+    let gbmLR = 0.5;          // learning rate / shrinkage
+    let gbmAccHistory = [];
+    let gbmLastResiduals = null;
+
+    function gbmReset(){
+      const p1 = data.filter(function(p){ return p.cls===1; }).length / data.length;
+      const pp = clamp(p1, 0.02, 0.98);
+      gbmInitLogOdds = Math.log(pp/(1-pp));
+      gbmF = data.map(function(){ return gbmInitLogOdds; });
+      gbmTrees = [];
+      gbmAccHistory = [];
+      gbmLastResiduals = data.map(function(){ return 0; });
+    }
+
+    function gbmCombinedScore(p){
+      let s = gbmInitLogOdds;
+      gbmTrees.forEach(function(t){ s += gbmLR * t.tree.predict(p); });
+      return s;
+    }
+    function gbmCombinedProb(p){ return sigmoid(gbmCombinedScore(p)); }
+    function gbmCombinedPredict(p){ return gbmCombinedProb(p) >= 0.5 ? 1 : 0; }
+
+    function gbmStep(){
+      // pseudo-residuals: how wrong the CURRENT ensemble is on each point (y - p)
+      const residuals = data.map(function(p,i){ return p.cls - sigmoid(gbmF[i]); });
+      const hessians = data.map(function(p,i){ const pr = sigmoid(gbmF[i]); return pr*(1-pr); });
+      gbmLastResiduals = residuals;
+      const tree = buildRegressionTree(data, residuals, hessians, 0, 2);
+      for(let i=0;i<data.length;i++){ gbmF[i] += gbmLR * tree.predict(data[i]); }
+      gbmTrees.push({ tree: tree });
+      let correct=0, logloss=0;
+      data.forEach(function(p,i){
+        const pr = sigmoid(gbmF[i]);
+        if((pr>=0.5?1:0)===p.cls) correct++;
+        const eps=1e-6;
+        logloss += -(p.cls*Math.log(pr+eps) + (1-p.cls)*Math.log(1-pr+eps));
+      });
+      const acc = correct/data.length;
+      logloss /= data.length;
+      gbmAccHistory.push(acc*100);
+      const avgAbsResidual = residuals.reduce(function(a,b2){ return a+Math.abs(b2); }, 0) / residuals.length;
+      return { acc:acc, logloss:logloss, avgAbsResidual:avgAbsResidual, tree:tree };
+    }
+
+    function drawGbm(){
+      const ctx = space.fit();
+      drawGrid(ctx, space, canvas);
+      const res = 40;
+      if(gbmTrees.length>0){
+        for(let gy=0; gy<res; gy++){
+          for(let gx=0; gx<res; gx++){
+            const x=(gx+0.5)/res*100, y=(gy+0.5)/res*100;
+            const cls = gbmCombinedPredict({x:x,y:y});
+            const [px,py] = space.toPx(x-100/res/2, y+100/res/2);
+            const [px2,py2] = space.toPx(x+100/res/2, y-100/res/2);
+            ctx.save(); ctx.globalAlpha=0.16; ctx.fillStyle = cls===0?cssVar("--classA"):cssVar("--classB");
+            ctx.fillRect(px,py,px2-px,py2-py); ctx.restore();
+          }
+        }
+      }
+      if(gbmTrees.length>0){
+        const lastSplit = gbmTrees[gbmTrees.length-1].tree.split;
+        drawAxisSplitLine(ctx, space, lastSplit, cssVar("--accent"), 2.4, null);
+      }
+      const residuals = gbmLastResiduals || data.map(function(){ return 0; });
+      const maxAbs = Math.max.apply(null, residuals.map(function(r){ return Math.abs(r); }).concat([0.05]));
+      data.forEach(function(p,i){
+        const r = Math.abs(residuals[i]);
+        const rad = clamp(4 + (r/maxAbs)*8, 3.5, 12);
+        const [px,py] = space.toPx(p.x,p.y);
+        drawPoint(ctx, px, py, classColor(p.cls), rad, {strokeWidth:1.4});
+      });
+    }
+
+    // ---- shared narration / stats ----
+    function narrate(html){ document.getElementById("ens-narration").innerHTML = html; }
+
+    function statsRow(k,v){ return '<div class="stat-row"><span class="k">'+k+'</span><span class="v mono">'+v+'</span></div>'; }
+
+    function refreshStats(){
+      const box = document.getElementById("ens-stats");
+      if(submode==="bagging"){
+        const acc = bagTrees.length ? (bagAccHistory[bagAccHistory.length-1]) : null;
+        box.innerHTML = statsRow("트리 개수", bagTrees.length) + statsRow("훈련 정확도", acc===null?"–":fmt(acc,1)+"%");
+      } else {
+        const acc = gbmAccHistory.length ? gbmAccHistory[gbmAccHistory.length-1] : null;
+        box.innerHTML = statsRow("라운드", gbmTrees.length) +
+          statsRow("학습률 η", fmt(gbmLR,2)) +
+          statsRow("평균 |잔차|", gbmTrees.length ? fmt(data.reduce(function(s,p,i){return s+Math.abs(gbmLastResiduals[i]);},0)/data.length,3) : "–") +
+          statsRow("훈련 정확도", acc===null?"–":fmt(acc,1)+"%");
+      }
+    }
+
+    function redrawCurrent(){
+      if(submode==="bagging") drawBagging();
+      else drawGbm();
+    }
+
+    function setSubmode(m){
+      submode = m;
+      document.querySelectorAll("#ens-mode button").forEach(function(btn){
+        btn.setAttribute("aria-pressed", btn.dataset.mode===m ? "true":"false");
+      });
+      document.getElementById("ens-controls-bagging").style.display = m==="bagging" ? "" : "none";
+      document.getElementById("ens-controls-boosting").style.display = m==="boosting" ? "" : "none";
+      document.getElementById("ens-controls-boosting-lr").style.display = m==="boosting" ? "" : "none";
+      document.getElementById("ens-hint").textContent = m==="bagging" ? "트리를 추가할수록 다수결 경계가 다듬어집니다" : "라운드가 진행될수록 잔차(오차)가 작아지고 경계가 정교해집니다";
+
+      document.getElementById("ens-panel3-title").textContent = "훈련 정확도 추이";
+
+      document.getElementById("ens-formula").innerHTML =
+        m==="bagging" ? '표본_t <span class="op">=</span> 원본 n개에서 <span class="op">복원추출</span>한 n개<br>각 분할마다 <span class="op">무작위로 고른 특징 하나</span>만 검토<br>ŷ <span class="op">=</span> mode(트리&#8321;(x), &hellip;, 트리ₜ(x))' :
+        'F&#8320;(x) <span class="op">=</span> log(p / (1&minus;p)) <span class="op">(초기 로그오즈)</span><br>잔차 r_i <span class="op">=</span> y_i &minus; σ(F_(t&minus;1)(x_i))<br>F_t(x) <span class="op">=</span> F_(t&minus;1)(x) + η · 트리_t(x) <span class="op">(잔차에 회귀트리 적합)</span><br>ŷ <span class="op">=</span> 1[σ(F_T(x)) ≥ 0.5]';
+
+      if(submode==="bagging"){
+        narrate(bagTrees.length ? '<span class="step-label">트리 '+bagTrees.length+'개</span><br>부트스트랩 표본 + 무작위 특징 선택으로 학습한 트리들의 다수결 경계입니다.' : '<span class="step-label">STEP 0</span><br>&ldquo;트리 한 그루 추가&rdquo;를 눌러 랜덤 포레스트가 트리를 하나씩 더해가는 과정을 보세요.');
+      } else {
+        narrate(gbmTrees.length ? '<span class="step-label">라운드 '+gbmTrees.length+'</span><br>지금까지 쌓인 트리들의 로그오즈 합을 시그모이드에 통과시켜 예측합니다.' : '<span class="step-label">STEP 0</span><br>&ldquo;다음 라운드&rdquo;를 눌러 GBM이 잔차를 조금씩 줄여나가는 과정을 보세요.');
+      }
+      refreshStats();
+      drawSeriesChart(chart, submode==="bagging" ? bagAccHistory : gbmAccHistory, {max:100});
+      redrawCurrent();
+    }
+
+    function stopBagPlay(){
+      if(bagPlayTimer){ clearInterval(bagPlayTimer); bagPlayTimer=null; }
+      document.getElementById("ens-bag-play-label").textContent = "자동 추가";
+    }
+    function stopBoostPlay(){
+      if(boostPlayTimer){ clearInterval(boostPlayTimer); boostPlayTimer=null; }
+      document.getElementById("ens-boost-play-label").textContent = "자동 진행";
+    }
+
+    let bagPlayTimer = null;
+    let boostPlayTimer = null;
+
+    function doBagStep(){
+      const info = bagAddTree();
+      narrate('<span class="step-label">트리 '+bagTrees.length+'개</span><br>원본 데이터에서 <strong>복원추출(부트스트랩)</strong>로 뽑은 표본으로 새 트리를 학습했습니다 (진하게 표시된 점 = 이번 표본). 이 트리는 분할마다 <strong>'+(info.rootAxis==="x"?"x축":"y축")+'</strong>처럼 무작위로 고른 특징 하나만 사용했습니다 (특징 무작위 선택). 다수결 훈련 정확도: <strong>'+fmt(info.acc*100,1)+'%</strong>');
+      drawBagging(info.idxSet);
+      refreshStats();
+      drawSeriesChart(chart, bagAccHistory, {max:100});
+      if(bagTrees.length>=25) stopBagPlay();
+      setTimeout(function(){ if(submode==="bagging") drawBagging(); }, reduceMotion?60:700);
+    }
+
+    function doGbmStep(){
+      const r = gbmStep();
+      narrate('<span class="step-label">라운드 '+gbmTrees.length+'</span><br>지금까지의 예측이 틀린 방향과 크기(잔차)를 새 회귀 트리로 다시 적합했습니다. 평균 |잔차|=<strong>'+fmt(r.avgAbsResidual,3)+'</strong>, 로그 손실=<strong>'+fmt(r.logloss,3)+'</strong>. 점 크기가 클수록 아직 이 라운드에서 오차가 크게 남아있던 점입니다. 훈련 정확도: <strong>'+fmt(r.acc*100,1)+'%</strong>');
+      refreshStats();
+      drawSeriesChart(chart, gbmAccHistory, {max:100});
+      drawGbm();
+      if(r.acc>=0.999 || gbmTrees.length>=20) stopBoostPlay();
+    }
+
+    function init(){
+      space.fit();
+      bagReset();
+      gbmReset();
+      new ResizeObserver(function(){ redrawCurrent(); drawSeriesChart(chart, submode==="bagging"?bagAccHistory:gbmAccHistory, {max:100}); }).observe(canvas);
+
+      document.querySelectorAll("#ens-mode button").forEach(function(btn){
+        btn.addEventListener("click", function(){ setSubmode(btn.dataset.mode); });
+      });
+
+      document.getElementById("ens-bag-step").addEventListener("click", function(){ stopBagPlay(); doBagStep(); });
+      document.getElementById("ens-bag-play").addEventListener("click", function(){
+        if(bagPlayTimer){ stopBagPlay(); return; }
+        document.getElementById("ens-bag-play-label").textContent = "일시정지";
+        bagPlayTimer = setInterval(doBagStep, reduceMotion?350:900);
+      });
+      document.getElementById("ens-bag-reset").addEventListener("click", function(){
+        stopBagPlay(); bagReset();
+        narrate('<span class="step-label">STEP 0</span><br>&ldquo;트리 한 그루 추가&rdquo;를 눌러 랜덤 포레스트가 트리를 하나씩 더해가는 과정을 보세요.');
+        refreshStats();
+        drawSeriesChart(chart, bagAccHistory, {max:100});
+        drawBagging();
+      });
+
+      document.getElementById("ens-boost-step").addEventListener("click", function(){ stopBoostPlay(); doGbmStep(); });
+      document.getElementById("ens-boost-play").addEventListener("click", function(){
+        if(boostPlayTimer){ stopBoostPlay(); return; }
+        document.getElementById("ens-boost-play-label").textContent = "일시정지";
+        boostPlayTimer = setInterval(doGbmStep, reduceMotion?350:900);
+      });
+      document.getElementById("ens-boost-reset").addEventListener("click", function(){
+        stopBoostPlay(); gbmReset();
+        narrate('<span class="step-label">STEP 0</span><br>&ldquo;다음 라운드&rdquo;를 눌러 GBM이 잔차를 조금씩 줄여나가는 과정을 보세요.');
+        refreshStats();
+        drawSeriesChart(chart, gbmAccHistory, {max:100});
+        drawGbm();
+      });
+
+      const gbmLrSlider = document.getElementById("ens-gbm-lr");
+      const gbmLrVal = document.getElementById("ens-gbm-lr-val");
+      gbmLrSlider.addEventListener("input", function(){
+        gbmLR = Number(gbmLrSlider.value) / 10;
+        gbmLrVal.textContent = fmt(gbmLR,2);
+        stopBoostPlay(); gbmReset();
+        narrate('<span class="step-label">학습률 변경</span><br>학습률 η=<strong>'+fmt(gbmLR,2)+'</strong>(으)로 바꿔 GBM을 처음부터 다시 시작합니다. η가 크면 한 라운드에 더 크게 보정하지만 과적합·진동 위험도 커집니다.');
+        refreshStats();
+        drawSeriesChart(chart, gbmAccHistory, {max:100});
+        drawGbm();
+      });
+
+      document.getElementById("ens-reshuffle").addEventListener("click", function(){
+        stopBagPlay(); stopBoostPlay();
+        data = genEnsembleData(Math.floor(Math.random()*1e9));
+        bagReset();
+        gbmReset();
+        setSubmode(submode);
+      });
+
+      setSubmode("bagging");
+    }
+
+    return { init: init, onShow: function(){ redrawCurrent(); drawSeriesChart(chart, submode==="bagging"?bagAccHistory:gbmAccHistory, {max:100}); } };
+  })();
+
+  // =================================================================
+  // Tabs
+  // =================================================================
+  const modules = { knn: KNN, tree: TREE, linear: LINEAR, svm: SVM, ensemble: ENSEMBLE };
+  function selectTab(name){
+    Object.keys(modules).forEach(function(key){
+      document.getElementById("tabbtn-"+key).setAttribute("aria-selected", key===name?"true":"false");
+      document.getElementById("mod-"+key).classList.toggle("active", key===name);
+    });
+    modules[name].onShow();
+  }
+  ["knn","tree","linear","svm","ensemble"].forEach(function(name){
+    document.getElementById("tabbtn-"+name).addEventListener("click", function(){ selectTab(name); });
+  });
+
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){
+    KNN.onShow(); TREE.onShow(); LINEAR.onShow(); SVM.onShow(); ENSEMBLE.onShow();
+  });
+
+  KNN.init();
+  TREE.init();
+  LINEAR.init();
+  SVM.init();
+  ENSEMBLE.init();
+})();
+</script>

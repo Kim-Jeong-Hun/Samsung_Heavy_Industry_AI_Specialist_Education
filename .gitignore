@@ -13,3 +13,7 @@ vector_store/
 # Secrets
 *키.txt
 *.env
+
+# Local terminal application and personal settings
+docker_study/MobaXterm_Portable_v25.2/
+docker_study/MobaXterm_Portable_v25.2.zip
