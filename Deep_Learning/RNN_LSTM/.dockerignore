@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+.vscode
+.idea
+__pycache__
+*.py[cod]
+*.ipynb
+.ipynb_checkpoints
+*.pdf
+*.png
+artifacts/test_metrics.csv
+artifacts/test_predictions.csv

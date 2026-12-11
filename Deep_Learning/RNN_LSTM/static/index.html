@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>펌프 베어링 온도 예측</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, Pretendard, "Noto Sans KR", system-ui, sans-serif;
+      --bg: #07111f;
+      --panel: #101d30;
+      --line: #26364d;
+      --muted: #9eacc0;
+      --accent: #55d6be;
+      --accent2: #59a5ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 85% 5%, #17345a 0, transparent 32%), var(--bg);
+      color: #f4f7fb;
+    }
+    main { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 64px; }
+    header { margin-bottom: 28px; }
+    .eyebrow { color: var(--accent); letter-spacing: .12em; font-size: 12px; font-weight: 700; }
+    h1 { margin: 10px 0 8px; font-size: clamp(28px, 5vw, 48px); line-height: 1.08; }
+    header p, .hint { color: var(--muted); line-height: 1.65; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .8fr); gap: 20px; }
+    .panel { background: color-mix(in srgb, var(--panel) 94%, transparent); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 18px 60px #0005; }
+    .panel h2 { margin: 0 0 8px; font-size: 18px; }
+    textarea {
+      width: 100%; min-height: 390px; resize: vertical; margin: 12px 0;
+      padding: 14px; border: 1px solid var(--line); border-radius: 12px;
+      background: #071321; color: #dfe9f6; font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    button, .file-label {
+      border: 0; border-radius: 10px; padding: 11px 15px; cursor: pointer;
+      font: inherit; font-weight: 700; transition: transform .15s ease, opacity .15s ease;
+    }
+    button:hover, .file-label:hover { transform: translateY(-1px); }
+    button:disabled { opacity: .55; cursor: wait; }
+    .primary { background: var(--accent); color: #06231f; }
+    .secondary, .file-label { background: #20314a; color: #e9f2ff; }
+    input[type=file] { display: none; }
+    .result { min-height: 156px; display: grid; align-content: center; margin-top: 18px; padding: 18px; border-radius: 14px; background: linear-gradient(135deg, #12372f, #102a46); }
+    .result .value { margin: 5px 0; font-size: 48px; font-weight: 800; color: var(--accent); }
+    .result small { color: #b8c6d8; }
+    .game-card {
+      margin-top: 18px; padding: 16px; border: 1px solid #324866; border-radius: 14px;
+      background: linear-gradient(135deg, #172942, #132238);
+    }
+    .game-card strong { display: block; margin-bottom: 6px; }
+    .game-card p { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .game-link {
+      display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px;
+      border-radius: 10px; background: #7255ff; color: white; font-weight: 800;
+      text-decoration: none; transition: transform .15s ease, background .15s ease;
+    }
+    .game-link:hover { transform: translateY(-1px); background: #826cff; }
+    dl { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin: 18px 0 0; }
+    dt { color: var(--muted); } dd { margin: 0; font-weight: 700; }
+    .error { color: #ff9b9b; white-space: pre-wrap; margin-top: 12px; }
+    a { color: var(--accent2); }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } main { padding-top: 28px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">LSTM · 30 MINUTE FORECAST</div>
+    <h1>선박 펌프 베어링 온도 예측</h1>
+    <p>최근 120분의 센서 데이터를 바탕으로 30분 후 베어링 온도를 예측합니다.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>센서 데이터</h2>
+      <div class="hint">헤더를 포함해 10분 간격의 관측값 12행을 입력하세요.</div>
+      <textarea id="csvInput" spellcheck="false" aria-label="센서 CSV 입력"></textarea>
+      <div class="actions">
+        <button id="predictButton" class="primary">30분 후 예측</button>
+        <button id="sampleButton" class="secondary">샘플 불러오기</button>
+        <label class="file-label" for="csvFile">CSV 파일 열기</label>
+        <input id="csvFile" type="file" accept=".csv,text/csv">
+      </div>
+      <div id="error" class="error" role="alert"></div>
+    </section>
+
+    <aside class="panel">
+      <h2>예측 결과</h2>
+      <div id="result" class="result">
+        <small>예측 대기 중</small>
+        <div class="value">-- °C</div>
+        <small>샘플을 불러오거나 데이터를 입력하세요.</small>
+      </div>
+      <dl>
+        <dt>입력 시점 수</dt><dd id="lookback">12</dd>
+        <dt>센서 간격</dt><dd id="interval">10분</dd>
+        <dt>예측 거리</dt><dd id="horizon">30분</dd>
+        <dt>서버 상태</dt><dd id="health">확인 중</dd>
+      </dl>
+      <div class="game-card">
+        <strong>게임으로 잠깐 쉬어가기</strong>
+        <p>예측 작업을 마쳤다면 공식 TETR.IO를 새 탭에서 플레이할 수 있습니다.</p>
+        <a class="game-link" href="https://tetr.io/" target="_blank" rel="noopener noreferrer">
+          TETR.IO 열기 <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="hint">개발자용 API 문서는 <a href="/docs">/docs</a>에서 확인할 수 있습니다.</p>
+    </aside>
+  </div>
+</main>
+
+<script>
+  const header = "timestamp,load_pct,motor_current_a,ambient_temp_c,bearing_temp_c";
+  const csvInput = document.querySelector("#csvInput");
+  const errorBox = document.querySelector("#error");
+  const predictButton = document.querySelector("#predictButton");
+
+  function readingsToCsv(readings) {
+    return [header, ...readings.map(row => [
+      row.timestamp, row.load_pct, row.motor_current_a,
+      row.ambient_temp_c, row.bearing_temp_c
+    ].join(","))].join("\n");
+  }
+
+  function parseCsv(text) {
+    const lines = text.trim().split(/\r?\n/).filter(Boolean);
+    if (lines.length < 2) throw new Error("헤더와 데이터 행이 필요합니다.");
+    const columns = lines[0].split(",").map(value => value.trim());
+    const required = header.split(",");
+    const positions = Object.fromEntries(required.map(name => [name, columns.indexOf(name)]));
+    const missing = required.filter(name => positions[name] < 0);
+    if (missing.length) throw new Error(`필수 컬럼이 없습니다: ${missing.join(", ")}`);
+
+    return lines.slice(1).map((line, index) => {
+      const values = line.split(",").map(value => value.trim());
+      const numeric = name => {
+        const value = Number(values[positions[name]]);
+        if (!Number.isFinite(value)) throw new Error(`${index + 2}행의 ${name} 값이 숫자가 아닙니다.`);
+        return value;
+      };
+      return {
+        timestamp: values[positions.timestamp],
+        load_pct: numeric("load_pct"),
+        motor_current_a: numeric("motor_current_a"),
+        ambient_temp_c: numeric("ambient_temp_c"),
+        bearing_temp_c: numeric("bearing_temp_c")
+      };
+    });
+  }
+
+  async function loadSample() {
+    errorBox.textContent = "";
+    try {
+      const response = await fetch("/api/sample");
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "샘플을 불러오지 못했습니다.");
+      csvInput.value = readingsToCsv(data.readings);
+    } catch (error) { errorBox.textContent = error.message; }
+  }
+
+  async function predict() {
+    errorBox.textContent = "";
+    predictButton.disabled = true;
+    predictButton.textContent = "예측 중...";
+    try {
+      const readings = parseCsv(csvInput.value);
+      const response = await fetch("/api/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({readings})
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        const detail = Array.isArray(data.detail)
+          ? data.detail.map(item => item.msg).join("\n")
+          : data.detail;
+        throw new Error(detail || "예측 요청에 실패했습니다.");
+      }
+      const time = new Date(data.prediction_time).toLocaleString("ko-KR");
+      document.querySelector("#result").innerHTML = `
+        <small>${time} 예상 온도</small>
+        <div class="value">${data.predicted_bearing_temp_c.toFixed(3)} °C</div>
+        <small>마지막 관측 시점에서 ${data.forecast_minutes}분 후</small>`;
+    } catch (error) {
+      errorBox.textContent = error.message;
+    } finally {
+      predictButton.disabled = false;
+      predictButton.textContent = "30분 후 예측";
+    }
+  }
+
+  document.querySelector("#sampleButton").addEventListener("click", loadSample);
+  predictButton.addEventListener("click", predict);
+  document.querySelector("#csvFile").addEventListener("change", async event => {
+    const [file] = event.target.files;
+    if (file) csvInput.value = await file.text();
+  });
+
+  Promise.all([
+    fetch("/api/health").then(response => response.json()),
+    fetch("/api/model-info").then(response => response.json())
+  ]).then(([health, info]) => {
+    document.querySelector("#health").textContent = health.status === "ok" ? "정상" : health.status;
+    document.querySelector("#lookback").textContent = `${info.lookback_steps}개`;
+    document.querySelector("#interval").textContent = `${info.interval_minutes}분`;
+    document.querySelector("#horizon").textContent = `${info.forecast_minutes}분`;
+  }).catch(() => { document.querySelector("#health").textContent = "연결 실패"; });
+
+  loadSample();
+</script>
+</body>
+</html>

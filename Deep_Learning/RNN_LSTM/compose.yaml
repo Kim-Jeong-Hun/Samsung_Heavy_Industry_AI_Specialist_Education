@@ -1,0 +1,13 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: shipyard-pump-lstm-api:latest
+    init: true
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      MODEL_DIR: /app/artifacts
+      TF_CPP_MIN_LOG_LEVEL: "2"
+    restart: unless-stopped
